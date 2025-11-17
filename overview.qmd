@@ -1,0 +1,135 @@
+---
+title: "Overview"
+format:
+  html:
+    csl: utils/apa.csl
+
+bibliography: utils/references.bib
+jupyter: python3
+---
+
+The Local Quality of Government (LoQoG) project aims to provide harmonized municipal-level data across European countries from 2014 to 2024. At this stage, the project delivers the geographic infrastructure that makes such data possible: a unified, time-consistent framework that tracks municipalities even as boundaries, names, and administrative structures change.
+
+## Theoretical Foundation
+
+The data infrastructure and classification system presented here rest on theoretical findings developed in our working paper: [*"The Local Map of Europe: Municipal Transformations, 2014-2024"*](#) (forthcoming). The paper establishes the conceptual foundation for identifying, classifying, and documenting municipal boundary changes, and demonstrates how time-consistent identifiers enable robust longitudinal analysis despite territorial reorganization.
+
+## What We Provide
+
+The project offers comprehensive data coverage spanning:
+
+- **35 European countries** with harmonized municipal boundaries
+- **11 reference years** (2014–2024) of annual snapshots
+- **994,118 municipal units** tracked with time-consistent identifiers
+- **Complete territorial change documentation** 10 different changes, including mergers, splits, transfers, dissolutions and others.
+- **Legal traceability** with links to official legislation and archived PDF documents
+
+## Core Innovation: Time-Consistent Tracking
+
+Traditional municipal datasets face a fundamental challenge: when boundaries change, it becomes difficult to track the same geographic area over time. A municipality that merges with neighbors, splits into new entities, or simply changes its identifier creates gaps in longitudinal analysis.
+
+Our solution assigns each municipality a **stable, unique identifier** (`munqog_id`) that remains constant across years when the geography is unchanged. This unified coding system enables users to:
+
+- Track the same geographic unit across all years in the dataset
+- Identify exactly when and how boundaries changed
+- Link municipalities that underwent administrative reorganizations
+- Conduct consistent longitudinal analyses despite territorial changes
+
+### Example: Tracking Through Change
+
+Consider a municipality that:
+- Existed as **Municipality A** (2014–2017)
+- Merged to form **Municipality B** (2018–2024)
+
+Our system provides:
+1. A stable `munqog_id` tracking the original geography
+2. Documentation of when the merger occurred (2018)
+3. Classification of the change type (merger)
+4. Links to the legal act authorizing the change
+5. Records for both the predecessor and successor entities
+
+## Data Architecture
+
+The project delivers data through three interconnected datasets, each serving a specific purpose:
+
+### 1. Geographic Boundaries
+Annual GeoPackage (`.gpkg`) files containing municipal boundary polygons with:
+- Official national identifiers (`original_id`)
+- Stable project identifiers (`munqog_id`)
+- Municipality names and area measurements
+- NUTS regional classifications
+- GeoNames alternative name references
+
+### 2. Municipal Changes
+Cumulative CSV files documenting all territorial changes with:
+- Change classification (merger, split, transfer, etc.)
+- Timing and direction of changes
+- Units involved in each event
+- Case identifiers linking related changes
+- Name and identifier change tracking
+
+### 3. Legal Documentation
+Cumulative CSV files providing legal provenance with:
+- Official legal act names and references
+- URLs to government legislative sources
+- Direct download links to archived PDF documents
+- Links to corresponding change events
+
+## Data Format and Accessibility
+
+All datasets follow open, non-proprietary formats:
+- **GeoPackage (`.gpkg`)**  for spatial data, ensuring geodetic accuracy and GIS compatibility
+- **CSV** for tabular data, ensuring universal accessibility and easy integration
+- **UTF-8 encoding**  supporting all European languages and special characters
+- **Long/tidy format**  one observation per row, enabling efficient analysis
+
+Files are available through:
+- **Interactive downloads** - select country and year through web interface
+- **Programmatic access** - structured URLs for batch downloading and automation
+- **Direct server access** - predictable file paths for scripting and workflows
+
+## Use Cases
+
+The time-consistent municipal framework supports diverse research applications:
+
+**Longitudinal Studies**
+- Track policy outcomes across municipal mergers
+- Analyze governance quality before and after boundary changes
+- Study long-term trends in consolidated vs. stable municipalities
+
+**Cross-National Comparison**
+- Compare territorial reform patterns across countries
+- Analyze the frequency and types of municipal changes in different contexts
+- Study the legal and administrative frameworks governing local government reorganization
+
+**Data Integration**
+- Merge external datasets using stable identifiers
+- Aggregate municipal data to NUTS regions
+- Link local outcomes to higher-tier administrative decisions
+
+**Legal and Administrative Research**
+- Document the legislative foundation of territorial reforms
+- Trace the administrative history of specific municipalities
+- Analyze the timing and clustering of boundary changes
+
+## Transparency and Reproducibility
+
+Every recorded change is backed by verifiable legal documentation:
+- Web links to official government sources
+- Archived PDF copies ensuring long-term access
+- Structured change classifications based on national legislation
+- Complete audit trail from detection to documentation
+
+The generalizable detection method—based on algorithms analyzing digital boundary maps, can be extended to:
+- Additional territorial tiers (regions, districts)
+- Future years as new boundary data becomes available
+- Other geographic contexts requiring change tracking
+
+## Getting Started
+
+1. **Explore the data architecture** - Understand how the three datasets interconnect
+2. **Review dataset specifications** - Examine detailed codebooks for each dataset
+3. **Understand change classifications** - Learn the typology of territorial changes
+4. **Download data** - Access files through interactive or programmatic methods
+
+By providing a unified, time-consistent municipal framework, the LoQoG project enables researchers to join and analyze data at the local level across time, supporting robust longitudinal studies while ensuring that the same geographic units are accurately traced across years.

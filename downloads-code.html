@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Programmatic Access - LoQoG Data</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Highlight.js for syntax highlighting -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+    />
+
+    <style>
+      /* ----------------------------------------------------
+         QoG Scandinavian Design System
+      -----------------------------------------------------*/
+      :root {
+        /* QoG Blues */
+        --qog-blue-dark: #01374a;
+        --qog-blue: #0064ab;
+        --qog-blue-light: #bfcdcc;
+
+        /* Teal Ice */
+        --qog-teal: #007d76;
+        --qog-teal-light: #80bfbd;
+        --qog-teal-ice: #cde5e5;
+
+        /* Warm Accents */
+        --qog-orange: #fe8351;
+        --qog-peach: #fec1a7;
+        --qog-sand: #fee7dc;
+
+        /* Neutrals */
+        --qog-gray-bg: #f8f9fa;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a5568;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: var(--text-primary);
+        background: #ffffff;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      /* ----------------------------------------------------
+         HEADER SECTION
+      -----------------------------------------------------*/
+      .header {
+        background: linear-gradient(
+          180deg,
+          #ffffff 0%,
+          var(--qog-teal-ice) 100%
+        );
+        padding: 3rem 2rem 2rem;
+        border-bottom: 1px solid rgba(0, 100, 171, 0.1);
+      }
+
+      .header-content {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .institution {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--qog-blue-dark);
+        letter-spacing: 0.1em;
+        margin-bottom: 0.3rem;
+      }
+
+      .page-title {
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 800;
+        color: var(--qog-blue-dark);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+      }
+
+      .page-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 0;
+      }
+
+      /* ----------------------------------------------------
+         CONTENT SECTION
+      -----------------------------------------------------*/
+      .content-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+      }
+
+      .back-link {
+        color: var(--qog-blue-dark);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        border-bottom: 1px dotted rgba(0, 60, 110, 0.45);
+        transition: all 0.2s ease;
+        display: inline-block;
+        margin-bottom: 2rem;
+      }
+
+      .back-link:hover {
+        color: var(--qog-blue);
+        border-bottom-color: var(--qog-blue);
+      }
+
+      /* ----------------------------------------------------
+         BREADCRUMBS
+      -----------------------------------------------------*/
+      .breadcrumbs {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 1rem 2rem 0;
+        font-size: 0.85rem;
+      }
+
+      .breadcrumbs a {
+        color: var(--qog-blue);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+
+      .breadcrumbs a:hover {
+        color: var(--qog-blue-dark);
+        text-decoration: underline;
+      }
+
+      .breadcrumbs span {
+        color: var(--text-secondary);
+        margin: 0 0.5rem;
+      }
+
+      .breadcrumbs .current {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      /* ----------------------------------------------------
+         PAGE NAVIGATION (Prev/Next)
+      -----------------------------------------------------*/
+      .page-navigation {
+        max-width: 900px;
+        margin: 3rem auto 0;
+        padding: 2rem;
+        border-top: 1px solid var(--qog-blue-light);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        color: var(--qog-blue-dark);
+        background: var(--qog-gray-bg);
+        transition: all 0.2s ease;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .nav-link:hover {
+        background: var(--qog-blue);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 100, 171, 0.2);
+      }
+
+      .nav-link.prev::before {
+        content: "←";
+        font-size: 1.2rem;
+      }
+
+      .nav-link.next::after {
+        content: "→";
+        font-size: 1.2rem;
+      }
+
+      .nav-link-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.7;
+      }
+
+      .nav-link-title {
+        font-size: 0.95rem;
+      }
+
+      .section {
+        margin-bottom: 3rem;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--qog-blue-dark);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--qog-teal-ice);
+      }
+
+      .section-description {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+      }
+
+      /* URL Patterns */
+      .url-pattern {
+        background: var(--qog-gray-bg);
+        border-left: 4px solid var(--qog-orange);
+        padding: 1rem 1.2rem;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+        font-family: "Monaco", "Menlo", "Courier New", monospace;
+        font-size: 0.9rem;
+        overflow-x: auto;
+      }
+
+      .url-pattern.secondary {
+        border-left-color: var(--qog-teal);
+      }
+
+      .url-pattern.tertiary {
+        border-left-color: var(--qog-peach);
+      }
+
+      .url-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--qog-blue-dark);
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+      }
+
+      .url-text {
+        color: var(--qog-blue);
+        word-break: break-all;
+      }
+
+      /* Code blocks */
+      .code-block {
+        background: #ffffff;
+        border: 2px solid var(--qog-blue-light);
+        border-radius: 6px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        overflow-x: auto;
+      }
+
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--qog-blue-light);
+      }
+
+      .code-language {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--qog-blue-dark);
+        letter-spacing: 0.05em;
+      }
+
+      .copy-btn {
+        background: var(--qog-blue-light);
+        color: var(--qog-blue-dark);
+        border: none;
+        padding: 0.3rem 0.8rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .copy-btn:hover {
+        background: var(--qog-teal-light);
+      }
+
+      pre {
+        margin: 0;
+        padding: 0;
+      }
+
+      code {
+        font-family: "Monaco", "Menlo", "Courier New", monospace;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      /* Country codes table */
+      .country-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+      }
+
+      .country-table th {
+        background: var(--qog-blue-dark);
+        color: #ffffff;
+        padding: 0.8rem;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.75rem;
+      }
+
+      .country-table td {
+        padding: 0.7rem 0.8rem;
+        border-bottom: 1px solid var(--qog-blue-light);
+      }
+
+      .country-table tr:hover {
+        background: var(--qog-teal-ice);
+      }
+
+      .code-cell {
+        font-family: "Monaco", "Menlo", "Courier New", monospace;
+        color: var(--qog-blue);
+        font-weight: 600;
+      }
+
+      /* Note boxes */
+      .note-box {
+        background: var(--qog-sand);
+        border-left: 4px solid var(--qog-orange);
+        padding: 1rem 1.2rem;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+      }
+
+      .note-box strong {
+        color: var(--qog-blue-dark);
+      }
+
+      /* ----------------------------------------------------
+         RESPONSIVE
+      -----------------------------------------------------*/
+      @media (max-width: 768px) {
+        .header {
+          padding: 2rem 1.5rem 1.5rem;
+        }
+
+        .content-container {
+          padding: 2rem 1.5rem;
+        }
+
+        .code-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .country-table {
+          font-size: 0.85rem;
+        }
+
+        .country-table th,
+        .country-table td {
+          padding: 0.6rem;
+        }
+
+        .breadcrumbs {
+          padding: 1rem 1.5rem 0;
+        }
+
+        .page-navigation {
+          flex-direction: column;
+          gap: 1rem;
+          padding: 1.5rem;
+        }
+
+        .nav-link {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- BREADCRUMBS -->
+    <nav class="breadcrumbs">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <a href="#downloads">Downloads</a>
+      <span>/</span>
+      <span class="current">Programmatic Access</span>
+    </nav>
+
+    <!-- HEADER -->
+    <section class="header">
+      <div class="header-content">
+        <div class="institution">University of Gothenburg</div>
+        <div class="institution">Quality of Government Institute</div>
+        <h1 class="page-title">Programmatic Access</h1>
+        <p class="page-subtitle">
+          Direct URLs and code examples for batch downloads
+        </p>
+      </div>
+    </section>
+
+    <!-- CONTENT -->
+    <div class="content-container">
+      <a href="downloads.html" class="back-link">← Back to Downloads</a>
+
+      <!-- URL PATTERNS -->
+      <section class="section">
+        <h2 class="section-title">URL Patterns</h2>
+        <p class="section-description">
+          All data files follow a consistent URL structure. Replace the
+          placeholders with your desired country code and year to construct
+          direct download links.
+        </p>
+
+        <div class="url-pattern">
+          <div class="url-label">Geographic Files (GeoPackage)</div>
+          <div class="url-text">
+            https://www.qogdata.pol.gu.se/loqog-data/<strong>{country_code}</strong>/geo/<strong>{country_code}</strong>_mun_<strong>{year}</strong>.gpkg
+          </div>
+        </div>
+
+        <div class="url-pattern secondary">
+          <div class="url-label">Change Log (CSV)</div>
+          <div class="url-text">
+            https://www.qogdata.pol.gu.se/loqog-data/<strong>{country_code}</strong>/change/<strong>{country_code}</strong>_change_log.csv
+          </div>
+        </div>
+
+        <div class="url-pattern tertiary">
+          <div class="url-label">Legal Documentation (CSV)</div>
+          <div class="url-text">
+            https://www.qogdata.pol.gu.se/loqog-data/<strong>{country_code}</strong>/law/<strong>{country_code}</strong>_legal.csv
+          </div>
+        </div>
+
+        <div class="url-pattern">
+          <div class="url-label">Individual Law Files (PDF/ZIP)</div>
+          <div class="url-text">
+            https://www.qogdata.pol.gu.se/loqog-data/<strong>{country_code}</strong>/law/<strong>{law_file_name}</strong>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Note:</strong> The <code>law_file_name</code> can be found in
+          the <code>law_file_download</code> column of the legal documentation
+          CSV. Each row contains the complete URL to download the referenced
+          legal document.
+        </div>
+      </section>
+
+      <!-- COUNTRY CODES -->
+      <section class="section">
+        <h2 class="section-title">Country Codes</h2>
+        <p class="section-description">
+          Available country codes for constructing download URLs.
+        </p>
+
+        <div class="note-box">
+          <strong>Note:</strong> Country codes follow the
+          <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Country_codes"
+             target="_blank"
+             style="color: var(--qog-blue); text-decoration: underline;">
+            Eurostat standard two-letter codes
+          </a>.
+        </div>
+
+        <table class="country-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Country</th>
+              <th>Years Available</th>
+              <th>Datasets</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code-cell">at</td>
+              <td>Austria</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">be</td>
+              <td>Belgium</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">hr</td>
+              <td>Croatia</td>
+              <td>2014–2024</td>
+              <td>Geo + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">en</td>
+              <td>England</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">fi</td>
+              <td>Finland</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">fr</td>
+              <td>France</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">de</td>
+              <td>Germany</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">el</td>
+              <td>Greece</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">is</td>
+              <td>Iceland</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">lv</td>
+              <td>Latvia</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">li</td>
+              <td>Liechtenstein</td>
+              <td>2014–2024</td>
+              <td>Geo + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">lu</td>
+              <td>Luxembourg</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">mt</td>
+              <td>Malta</td>
+              <td>2014–2024</td>
+              <td>Geo + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">nl</td>
+              <td>Netherlands</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">pl</td>
+              <td>Poland</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">pt</td>
+              <td>Portugal</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">sc</td>
+              <td>Scotland</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">sl</td>
+              <td>Slovenia</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">es</td>
+              <td>Spain</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">ch</td>
+              <td>Switzerland</td>
+              <td>2014–2024</td>
+              <td>Geo + Change + Legal</td>
+            </tr>
+            <tr>
+              <td class="code-cell">wl</td>
+              <td>Wales</td>
+              <td>2014–2024</td>
+              <td>Geo + Legal</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- CODE EXAMPLES -->
+      <section class="section">
+        <h2 class="section-title">Code Examples</h2>
+        <p class="section-description">
+          Ready-to-use code snippets for downloading data programmatically.
+        </p>
+
+        <!-- PYTHON -->
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-language">Python</span>
+            <button class="copy-btn" onclick="copyCode('python-code')">
+              Copy
+            </button>
+          </div>
+          <pre><code id="python-code" class="language-python">import requests
+import pandas as pd
+import geopandas as gpd
+
+# Base URL
+BASE_URL = "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Download geographic file
+country = "ch"
+year = 2020
+geo_url = f"{BASE_URL}/{country}/geo/{country}_mun_{year}.gpkg"
+gdf = gpd.read_file(geo_url)
+print(f"Downloaded {len(gdf)} municipalities for {country.upper()} {year}")
+
+# Download change log
+change_url = f"{BASE_URL}/{country}/change/{country}_change_log.csv"
+changes = pd.read_csv(change_url)
+print(f"Downloaded {len(changes)} change records")
+
+# Download legal documentation
+legal_url = f"{BASE_URL}/{country}/law/{country}_legal.csv"
+legal = pd.read_csv(legal_url)
+print(f"Downloaded {len(legal)} legal references")
+
+# Download individual law files from legal CSV
+for idx, row in legal.iterrows():
+    if pd.notna(row['law_file_download']):
+        law_url = row['law_file_download']
+        filename = row['law_file_name']
+        response = requests.get(law_url)
+        with open(filename, 'wb') as f:
+            f.write(response.content)
+        print(f"Downloaded: {filename}")
+
+# Batch download all years for a country
+years = range(2014, 2025)
+for year in years:
+    url = f"{BASE_URL}/{country}/geo/{country}_mun_{year}.gpkg"
+    gdf = gpd.read_file(url)
+    print(f"✓ {year}: {len(gdf)} municipalities")</code></pre>
+        </div>
+
+        <!-- R -->
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-language">R</span>
+            <button class="copy-btn" onclick="copyCode('r-code')">Copy</button>
+          </div>
+          <pre><code id="r-code" class="language-r">library(sf)
+library(readr)
+
+# Base URL
+base_url <- "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Download geographic file
+country <- "ch"
+year <- 2020
+geo_url <- sprintf("%s/%s/geo/%s_mun_%d.gpkg", base_url, country, country, year)
+gdf <- st_read(geo_url)
+cat(sprintf("Downloaded %d municipalities for %s %d\n", nrow(gdf), toupper(country), year))
+
+# Download change log
+change_url <- sprintf("%s/%s/change/%s_change_log.csv", base_url, country, country)
+changes <- read_csv(change_url)
+cat(sprintf("Downloaded %d change records\n", nrow(changes)))
+
+# Download legal documentation
+legal_url <- sprintf("%s/%s/law/%s_legal.csv", base_url, country, country)
+legal <- read_csv(legal_url)
+cat(sprintf("Downloaded %d legal references\n", nrow(legal)))
+
+# Download individual law files from legal CSV
+for (i in 1:nrow(legal)) {
+  if (!is.na(legal$law_file_download[i])) {
+    law_url <- legal$law_file_download[i]
+    filename <- legal$law_file_name[i]
+    download.file(law_url, filename, mode = "wb")
+    cat(sprintf("Downloaded: %s\n", filename))
+  }
+}
+
+# Batch download all years
+years <- 2014:2024
+for (year in years) {
+  url <- sprintf("%s/%s/geo/%s_mun_%d.gpkg", base_url, country, country, year)
+  gdf <- st_read(url, quiet = TRUE)
+  cat(sprintf("✓ %d: %d municipalities\n", year, nrow(gdf)))
+}</code></pre>
+        </div>
+
+        <!-- BASH/CURL -->
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-language">Bash / cURL</span>
+            <button class="copy-btn" onclick="copyCode('bash-code')">
+              Copy
+            </button>
+          </div>
+          <pre><code id="bash-code" class="language-bash">#!/bin/bash
+
+BASE_URL="https://www.qogdata.pol.gu.se/loqog-data"
+COUNTRY="ch"
+
+# Download single year
+YEAR=2020
+curl -O "${BASE_URL}/${COUNTRY}/geo/${COUNTRY}_mun_${YEAR}.gpkg"
+
+# Download change log and legal docs
+curl -O "${BASE_URL}/${COUNTRY}/change/${COUNTRY}_change_log.csv"
+curl -O "${BASE_URL}/${COUNTRY}/law/${COUNTRY}_legal.csv"
+
+# Batch download all years
+for YEAR in {2014..2024}; do
+  echo "Downloading ${COUNTRY} ${YEAR}..."
+  curl -O "${BASE_URL}/${COUNTRY}/geo/${COUNTRY}_mun_${YEAR}.gpkg"
+done
+
+# Download all countries for one year
+YEAR=2020
+for COUNTRY in at be ch de el en es fi is lu lv nl pl pt sc sl; do
+  echo "Downloading ${COUNTRY} ${YEAR}..."
+  curl -O "${BASE_URL}/${COUNTRY}/geo/${COUNTRY}_mun_${YEAR}.gpkg"
+done</code></pre>
+        </div>
+
+        <!-- WGET -->
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-language">wget</span>
+            <button class="copy-btn" onclick="copyCode('wget-code')">
+              Copy
+            </button>
+          </div>
+          <pre><code id="wget-code" class="language-bash">#!/bin/bash
+
+BASE_URL="https://www.qogdata.pol.gu.se/loqog-data"
+COUNTRY="ch"
+
+# Download single year
+YEAR=2020
+wget "${BASE_URL}/${COUNTRY}/geo/${COUNTRY}_mun_${YEAR}.gpkg"
+
+# Download all datasets for a country
+wget "${BASE_URL}/${COUNTRY}/change/${COUNTRY}_change_log.csv"
+wget "${BASE_URL}/${COUNTRY}/law/${COUNTRY}_legal.csv"
+
+# Mirror entire country folder
+wget -r -np -nH --cut-dirs=2 "${BASE_URL}/${COUNTRY}/"
+
+# Download multiple years with pattern
+wget "${BASE_URL}/${COUNTRY}/geo/${COUNTRY}_mun_{2014..2024}.gpkg"</code></pre>
+        </div>
+      </section>
+
+      <!-- USAGE TIPS -->
+      <section class="section">
+        <h2 class="section-title">Usage Tips</h2>
+
+        <div class="note-box">
+          <strong>Accessing Law Files:</strong> The legal documentation CSV
+          contains a <code>law_file_download</code> column with direct URLs to
+          all referenced legal documents. You can iterate through this column
+          to batch download all law files for a country.
+        </div>
+
+        <div class="note-box">
+          <strong>Rate Limiting:</strong> Please be respectful when batch
+          downloading. Add delays between requests if downloading large numbers
+          of files.
+        </div>
+
+        <div class="note-box">
+          <strong>Error Handling:</strong> Always check HTTP status codes (200
+          = success, 404 = not found). Not all countries have data for all
+          years.
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE NAVIGATION -->
+    <nav class="page-navigation">
+      <a href="downloads.html" class="nav-link prev">
+        <div>
+          <div class="nav-link-label">Previous</div>
+          <div class="nav-link-title">Interactive Downloads</div>
+        </div>
+      </a>
+      <div></div>
+    </nav>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/r.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+
+    <script>
+      // Initialize syntax highlighting
+      hljs.highlightAll();
+
+      // Copy code function
+      function copyCode(elementId) {
+        const codeElement = document.getElementById(elementId);
+        const text = codeElement.textContent;
+
+        navigator.clipboard.writeText(text).then(
+          function () {
+            // Success feedback
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = "Copied!";
+            btn.style.background = "var(--qog-teal)";
+            btn.style.color = "#ffffff";
+
+            setTimeout(function () {
+              btn.textContent = originalText;
+              btn.style.background = "";
+              btn.style.color = "";
+            }, 2000);
+          },
+          function (err) {
+            console.error("Could not copy text: ", err);
+            alert("Copy failed. Please select and copy manually.");
+          }
+        );
+      }
+    </script>
+  </body>
+</html>

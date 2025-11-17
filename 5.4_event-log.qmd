@@ -1,0 +1,628 @@
+---
+title: "Municipal Changes"
+format:
+  html:
+    csl: utils/apa.csl
+
+bibliography: utils/references.bib
+jupyter: python3
+---
+
+This document explains the structure, conventions, and recommended usage patterns for the change log dataset—the complete record of all territorial changes (and stable periods) affecting municipalities from 2014 to 2024. It assumes basic familiarity with CSV files and data analysis tools like R, Python, or spreadsheet software.
+
+One CSV file will be published per country, covering the entire time period cumulatively. At launch, the project covers 35 European countries, resulting in **35 change log files** capturing all municipal transformations across the 11-year span.
+
+## Dataset Snapshot
+
+| Item         | Description                                                         |
+|--------------|---------------------------------------------------------------|
+| Coverage     | 35 European countries
+| Time span    | 2014 – 2024 (cumulative)                               |
+| File format  | CSV (`.csv`)                             |
+| Encoding   | UTF-8
+| Primary key   | `(munqog_id, year)` — composite key; guarantees one record per municipality-year
+| File name   | `<country_code>`_change_log.csv [^file]
+
+[^file]: The country code is the two-letter ISO 3166-1 alpha-2 identifier (e.g., ch, de) listed in the [Eurostat glossary of country codes](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Country_codes). Example: `ch_change_log.csv` for Switzerland.
+
+## Accessing Change Log Files
+
+The LoQoG change log datasets are hosted on the server at `https://www.qogdata.pol.gu.se/loqog-data`. Each country has a dedicated change log file containing all recorded changes from 2014 to present.
+
+### Direct URL Pattern
+
+The URL follows this structure:
+
+- **Base URL**: `https://www.qogdata.pol.gu.se/loqog-data`
+- **Country Code**: `/{country_code}`, where `{country_code}` is the two-letter country code (lowercase)
+- **Dataset Type**: `/change`
+- **File Name**: `/{country_code}_change_log.csv`
+
+Thus, the full path to a country's change log is:
+
+`https://www.qogdata.pol.gu.se/loqog-data/{country_code}/change/{country_code}_change_log.csv`
+
+**Example:**
+
+`https://www.qogdata.pol.gu.se/loqog-data/ch/change/ch_change_log.csv`
+
+For complete programmatic access documentation and code examples, see our [Programmatic Access Guide](downloads-code.html).
+
+## Codebook
+
+::: {.var-section}
+### **`year`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>INTEGER</td></tr>
+<tr><td>Description</td><td>Calendar year in which the boundary event took legal effect. When no change occurs, identifies the annual snapshot this record belongs to.</td></tr>
+<tr><td>Example</td><td>2015</td></tr>
+<tr><td>Constraints</td><td>Ranges 2014 – 2024. Part of the composite primary key.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`reference_year`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>FLOAT</td></tr>
+<tr><td>Description</td><td>Companion year in the fixed two-year cycle that fully describes a change. Two complementary rows per change: (1) Event year where reference_year = year + 1, and (2) Geometry year where reference_year = year - 1.</td></tr>
+<tr><td>Example</td><td>2016</td></tr>
+<tr><td>Constraints</td><td>NULL when there is no change.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`cname`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Country name under the criteria used in the Quality of Government Institute data provision</td></tr>
+<tr><td>Example</td><td>Switzerland</td></tr>
+<tr><td>Constraints</td><td>Case sensitive. See this <a href="https://www.qogdata.pol.gu.se/data/codebook_std_jan25.pdf">QoG codebook for details</a></td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`original_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Official national municipality identifier as issued by the country source</td></tr>
+<tr><td>Example</td><td>0101</td></tr>
+<tr><td>Constraints</td><td>Stored as text to preserve leading zeros. Essential for joining with source data.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`munqog_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Project's stable identifier that remains constant across years for the same geography, enabling temporal tracking</td></tr>
+<tr><td>Example</td><td>ch-0101-1</td></tr>
+<tr><td>Constraints</td><td>Format: <code>&lt;country_code&gt;-&lt;original_id&gt;[-&lt;version&gt;]</code>. Version number increments when boundaries change. Part of the composite primary key.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`mun_name`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Municipality name in title case, cleaned from source geospatial files</td></tr>
+<tr><td>Example</td><td>Aeugst Am Albis</td></tr>
+<tr><td>Constraints</td><td>UTF-8; may include accents and special characters.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`original_id_years_cover`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>INTEGER</td></tr>
+<tr><td>Description</td><td>Total number of years the original_id appears in the dataset</td></tr>
+<tr><td>Example</td><td>11</td></tr>
+<tr><td>Constraints</td><td>Useful for identifying stable vs. changed municipalities.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`munqog_id_years_cover`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>INTEGER</td></tr>
+<tr><td>Description</td><td>Total number of years the munqog_id appears in the dataset</td></tr>
+<tr><td>Example</td><td>11</td></tr>
+<tr><td>Constraints</td><td>When different from original_id_years_cover, indicates a boundary change occurred.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`recorded_change`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>BOOLEAN</td></tr>
+<tr><td>Description</td><td>Indicates whether any change (geographic or non-geographic) affected the municipality in this year. Since changes are stored as two-year cycles, <code>recorded_change = TRUE</code> appears in BOTH the announcement year (where <code>reference_year = year + 1</code>) AND the implementation year (where <code>reference_year = year - 1</code>).</td></tr>
+<tr><td>Example</td><td>True</td></tr>
+<tr><td>Constraints</td><td>True = change recorded in either year of the two-year cycle; False = stable year with no changes.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`change_nature`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>High-level category of change (e.g., merger, dissolution, territorial_transfer)</td></tr>
+<tr><td>Example</td><td>merger</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. See joint code list below.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`sub_change_nature`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Fine-grained subtype of change (e.g., simple, multiple, composite)</td></tr>
+<tr><td>Example</td><td>simple</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. See joint code list below.</td></tr>
+</tbody>
+</table>
+:::
+
+#### Code List: `change_nature` & `sub_change_nature`
+
+This classification mirrors the [Classification of Municipal Changes Tables](4.1_table_results.html). For detailed definitions, consult that section.
+
+| change_nature / sub_change_nature                  | Definition (summarized)                                                                         |
+|---------------------------------------------------|-------------------------------------------------------------------------------------|
+| merger/simple                                     | New municipality formed from two existing ones.                                     |
+| merger/multiple                                   | New municipality formed from more than two existing ones.                           |
+| split/simple                                      | One municipality dissolved into two new ones, none retains the original.            |
+| split/multiple                                    | One municipality dissolved into more than two new ones, none retains the original.  |
+| composite_restructuring/composite_restructuring   | Simultaneous dissolutions and mergers forming new municipalities.                   |
+| de_merger/simple                                  | Re-establishment of one municipality to its pre-merge borders.                      |
+| de_merger/multiple                                | Re-establishment of multiple municipalities to their pre-merge borders.             |
+| separation/simple                                 | New municipality carved out from part of an existing one.                           |
+| separation/multiple                               | New municipality carved out from parts of multiple existing ones.                   |
+| dissolution/simple                                | Municipality dissolved, territory absorbed by existing ones.                        |
+| nature_integration/simple                         | Non-municipal land integrated into two existing municipalities.                     |
+| nature_integration/multiple                       | Non-municipal land integrated into more than two existing municipalities.           |
+| territorial_transfer/national                     | Part of one municipality transferred to another without exchange (within country).  |
+| territorial_transfer/international                | Part of one municipality transferred to another in a neighboring country.           |
+| territorial_exchange/national                     | One-time swap of territories between two municipalities within the same country.    |
+| territorial_exchange/international                | One-time swap of territories between municipalities across national borders.        |
+| non_geo/change_name                               | Municipality's name changed without boundary alteration.                            |
+| non_geo/change_id                                 | Municipality's identifier changed without boundary alteration.                      |
+| non_geo/change_name_id                            | Both name and identifier changed without boundary alteration.                       |
+| no_change/no_change                               | No change recorded.                                                                 |
+
+::: {.var-section}
+### **`case_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Unique identifier grouping all municipalities involved in the same legal change event. Links to the legal documentation dataset.</td></tr>
+<tr><td>Example</td><td>ch-m-12-2017-2018</td></tr>
+<tr><td>Constraints</td><td>Format: <code>&lt;country_code&gt;-&lt;change_type_abbrev&gt;-&lt;sequence&gt;-&lt;year1&gt;-&lt;year2&gt;.</code> NULL when recorded_change is False.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`change_direction`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Describes the directional nature of the change from the municipality's perspective (e.g., will it adopt a new name, will it cease to exist, will it inherit properties)</td></tr>
+<tr><td>Example</td><td>inherited_name, new_id, will_cease_existance</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`units_involved`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>FLOAT</td></tr>
+<tr><td>Description</td><td>Number of municipalities that were part of the change (i.e., the "previous" municipalities that underwent the transformation). For example, in a merger of 8 municipalities forming 1 new municipality, <code>units_involved = 8</code> (not 9), counting only the municipalities that merged, not the resulting entity.</td></tr>
+<tr><td>Example</td><td>2.0</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. Counts predecessor municipalities only, not successor entities.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`change_name_description`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Description of how the municipality's name was affected by the change. Values vary by temporal perspective: future tense in the announcement year (what <em>will</em> happen) and past tense in the implementation year (what <em>happened</em>).</td></tr>
+<tr><td>Example</td><td>inherited_name, new_entity_will_adopt</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. See code list below.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`change_id_description`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Description of how the municipality's identifier was affected by the change. Values vary by temporal perspective: future tense in the announcement year (what <em>will</em> happen) and past tense in the implementation year (what <em>happened</em>).</td></tr>
+<tr><td>Example</td><td>inherited_id, new_id, will_cease_existance</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. See code list below.</td></tr>
+</tbody>
+</table>
+:::
+
+#### Code List: `change_name_description` & `change_id_description`
+
+These variables describe the fate of municipality names and identifiers through changes, using temporal perspective to distinguish between announcement and implementation years.
+
+**Announcement Year Values** (where `reference_year = year + 1`):
+
+| Value | Definition |
+|-------|------------|
+| will_cease_existance | The municipality's name/identifier will no longer exist after the change takes effect (used for entities being dissolved, merged, or otherwise eliminated). |
+| new_entity_will_adopt | The new or continuing entity will adopt this name/identifier (used when a name/ID is preserved through the change). |
+
+**Implementation Year Values** (where `reference_year = year - 1`):
+
+| Value | Definition |
+|-------|------------|
+| inherited_name / inherited_id | The municipality inherited this name/identifier from a predecessor entity that existed before the change. |
+| new_name / new_id | The municipality has a completely new name/identifier that did not exist before the change. |
+
+**Example:** In a merger where Municipality A and Municipality B combine to form Municipality C in 2018:
+
+- **2017 (announcement year)**:
+  - A: `change_name_description = "will_cease_existance"`
+  - B: `change_name_description = "will_cease_existance"`
+- **2018 (implementation year)**:
+  - C: `change_name_description = "new_name"`
+
+::: {.var-section}
+### **`description`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Detailed narrative description of the change event, often including context and legal references</td></tr>
+<tr><td>Example</td><td>Municipal merger following the cantonal reform act of 2017...</td></tr>
+<tr><td>Constraints</td><td>NULL when recorded_change is False. May be lengthy; useful for qualitative analysis.</td></tr>
+</tbody>
+</table>
+:::
+
+## Code Use Case Examples
+
+The example R and Python scripts load change log files directly over HTTP, so you can reproduce every step without first saving any data locally—literally running the codes as they are.
+
+### Loading and Exploring a Change Log
+
+#### R code
+
+```r
+# Load necessary libraries or install them first if you don't have them
+library(tidyverse)
+
+# URL to the change log file
+url <- "https://www.qogdata.pol.gu.se/loqog-data/ch/change/ch_change_log.csv"
+
+# Read the CSV file directly from the URL
+change_log <- read_csv(url)
+
+# Inspect the structure
+glimpse(change_log)
+
+# View first few records
+head(change_log)
+
+# Filter to only changes (exclude stable years)
+changes_only <- change_log %>%
+  filter(recorded_change == TRUE)
+
+# Count changes by type
+change_log %>%
+  filter(recorded_change == TRUE) %>%
+  count(change_nature, sub_change_nature, sort = TRUE)
+
+# Find all mergers in 2018
+mergers_2018 <- change_log %>%
+  filter(change_nature == "merger", year == 2018)
+
+# View in RStudio viewer
+View(mergers_2018)
+
+# Track a specific municipality over time
+change_log %>%
+  filter(original_id == "0101") %>%
+  select(year, munqog_id, recorded_change, change_nature) %>%
+  arrange(year)
+```
+
+#### Python code
+
+```python
+import pandas as pd
+
+# URL to the change log file
+url = "https://www.qogdata.pol.gu.se/loqog-data/ch/change/ch_change_log.csv"
+
+# Read the CSV directly from the URL
+change_log = pd.read_csv(url)
+
+# Inspect the structure
+print(change_log.info())
+print("\nFirst few records:")
+print(change_log.head())
+
+# Filter to only changes (exclude stable years)
+changes_only = change_log[change_log['recorded_change'] == True]
+print(f"\nTotal changes: {len(changes_only)}")
+
+# Count changes by type
+change_counts = (change_log[change_log['recorded_change'] == True]
+                 .groupby(['change_nature', 'sub_change_nature'])
+                 .size()
+                 .sort_values(ascending=False))
+print("\nChanges by type:")
+print(change_counts)
+
+# Find all mergers in 2018
+mergers_2018 = change_log[
+    (change_log['change_nature'] == 'merger') &
+    (change_log['year'] == 2018)
+]
+print(f"\nMergers in 2018: {len(mergers_2018)}")
+
+# Track a specific municipality over time
+mun_history = (change_log[change_log['original_id'] == '0101']
+               [['year', 'munqog_id', 'recorded_change', 'change_nature']]
+               .sort_values('year'))
+print("\nMunicipality 0101 history:")
+print(mun_history)
+```
+
+### Joining with Geographic Data
+
+#### R code
+
+```r
+library(tidyverse)
+library(sf)
+
+# Load change log
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/ch/change/ch_change_log.csv"
+change_log <- read_csv(change_url)
+
+# Load geographic data for 2018
+geo_url <- "https://www.qogdata.pol.gu.se/loqog-data/ch/geo/ch_mun_2018.gpkg"
+destfile <- tempfile(fileext = ".gpkg")
+download.file(geo_url, destfile, mode = "wb")
+geo_2018 <- st_read(destfile)
+
+# Join: get all mergers with their geometries
+mergers_2018 <- change_log %>%
+  filter(year == 2018, change_nature == "merger") %>%
+  left_join(geo_2018, by = c("year", "munqog_id"))
+
+# Convert to sf object and plot
+mergers_2018_sf <- st_as_sf(mergers_2018)
+
+ggplot(mergers_2018_sf) +
+  geom_sf(aes(fill = case_id)) +
+  theme_minimal() +
+  labs(title = "Swiss Mergers in 2018",
+       subtitle = "Colored by case_id")
+```
+
+#### Python code
+
+```python
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Load change log
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/ch/change/ch_change_log.csv"
+change_log = pd.read_csv(change_url)
+
+# Load geographic data for 2018
+geo_url = "https://www.qogdata.pol.gu.se/loqog-data/ch/geo/ch_mun_2018.gpkg"
+geo_2018 = gpd.read_file(geo_url)
+
+# Join: get all mergers with their geometries
+mergers_2018 = change_log[
+    (change_log['year'] == 2018) &
+    (change_log['change_nature'] == 'merger')
+].merge(geo_2018, on=['year', 'munqog_id'], how='left')
+
+# Convert to GeoDataFrame
+mergers_2018_gdf = gpd.GeoDataFrame(mergers_2018, geometry='geometry')
+
+# Plot
+fig, ax = plt.subplots(figsize=(10, 8))
+mergers_2018_gdf.plot(column='case_id', legend=True, ax=ax)
+ax.set_title('Swiss Mergers in 2018\nColored by case_id')
+ax.axis('off')
+plt.tight_layout()
+plt.show()
+```
+
+### Batch Download All Change Logs
+
+#### R code
+
+```r
+# Download all change log files for multiple countries
+
+base_url <- "https://www.qogdata.pol.gu.se/loqog-data"
+countries <- c("at", "ch", "de", "el", "fi", "is", "nl", "pt", "sl")
+
+# Function to download one change log
+download_change_log <- function(country_code) {
+  url <- paste0(base_url, "/", country_code, "/change/",
+                country_code, "_change_log.csv")
+  read_csv(url)
+}
+
+# Download all
+all_changes <- map_dfr(countries, download_change_log)
+
+# Summary across all countries
+all_changes %>%
+  filter(recorded_change == TRUE) %>%
+  count(cname, change_nature) %>%
+  pivot_wider(names_from = change_nature, values_from = n, values_fill = 0)
+```
+
+#### Python code
+
+```python
+import pandas as pd
+
+base_url = "https://www.qogdata.pol.gu.se/loqog-data"
+countries = ["at", "ch", "de", "el", "fi", "is", "nl", "pt", "sl"]
+
+# Download all change logs
+all_changes = []
+for country_code in countries:
+    url = f"{base_url}/{country_code}/change/{country_code}_change_log.csv"
+    df = pd.read_csv(url)
+    all_changes.append(df)
+    print(f"✓ Loaded {country_code}: {len(df)} records")
+
+# Combine all
+combined = pd.concat(all_changes, ignore_index=True)
+
+# Summary across all countries
+summary = (combined[combined['recorded_change'] == True]
+           .groupby(['cname', 'change_nature'])
+           .size()
+           .unstack(fill_value=0))
+print("\nChanges by country and type:")
+print(summary)
+```
+
+## Additional Resources
+
+- **Download Interface**: [Interactive downloads](downloads.html)
+- **Programmatic Access**: [Code examples and URL patterns](downloads-code.html)
+- **Change Classification**: [Detailed taxonomy](4.1_table_results.html)
+- **Linking Datasets**: [How to join tables](5.2_linking-datasets.html)

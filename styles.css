@@ -1,0 +1,261 @@
+/* 1. Custom Fonts - SF Mono for code only */
+/* SF Mono - Code Font (lightweight, only 2 weights) */
+@font-face {
+  font-family: "SF Mono";
+  src: url("fonts/SF-Mono-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap; /* Show fallback font first, swap when loaded */
+}
+
+@font-face {
+  font-family: "SF Mono";
+  src: url("fonts/SF-Mono-Semibold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. Base Styles: Typography + Color - Scandinavian Palette */
+html,
+body {
+  /* System font stack - uses native fonts on each platform (0 KB download!) */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  color: #292929; /* Almost black - softer and more elegant */
+  background: #ffffff; /* Pure white - clean Nordic aesthetic */
+  margin: 0;
+  padding: 1.5rem; /* Generous padding for whitespace */
+  line-height: 1.6; /* Comfortable line spacing */
+}
+
+/* 3. Headings */
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+/* 4. Paragraphs */
+p {
+  margin-bottom: 1rem;
+}
+
+/* 5. Links: Muted Nordic Blue */
+
+a {
+  text-decoration: none;
+  color: #2d5f7e; /* Muted Nordic blue - like winter sea */
+  transition: color 0.2s ease-in-out;
+}
+
+a:hover {
+  color: #1e3a4f; /* Darker blue on hover */
+}
+
+/* 6. Buttons / Call-to-Action - Scandinavian Slate */
+button,
+.btn-primary {
+  background-color: #2d5f7e; /* Nordic blue */
+  color: #ffffff;
+  border: none;
+  padding: 0.5em 1em;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 0.2s ease-in-out;
+}
+button:hover,
+.btn-primary:hover {
+  background-color: #1e3a4f; /* Darker blue on hover */
+}
+
+/* 7. Code Blocks / Inline Code */
+pre,
+code {
+  font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  background: #f1f3f5; /* Cool light gray - Nordic aesthetic */
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: #1a1a1a;
+}
+
+/* 8. Table Styling - Scandinavian Minimalism */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+}
+th,
+td {
+  border: 1px solid #e5e7eb; /* Subtle Nordic gray border */
+  padding: 0.75rem;
+  text-align: left;
+}
+
+th {
+  font-weight: 600;
+  color: #1a1a1a;
+}
+thead {
+  background: #f8f9fa; /* Very subtle warm gray header */
+}
+
+/* Remove striped table rows - plain tables only */
+tbody tr {
+  background: #ffffff;
+}
+
+/* 9. Variable Documentation Styling */
+.var-section {
+  margin-top: 2.5em;
+  margin-bottom: 0.8em;
+}
+
+.var-section h3 {
+  font-size: 1.8em;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* Special highlight style for variable names - only the code pill */
+.var-name-highlight code {
+  background-color: #e9eff4 !important;
+  color: #000000 !important;
+  padding: 0.4em 1em;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 0.6em;
+  margin-bottom: 5px;
+}
+
+.var-section h3.var-name-highlight {
+  background-color: transparent;
+}
+
+.var-section.var-name-highlight {
+  background-color: transparent;
+}
+
+.var-table {
+  margin-bottom: 2.5em;
+}
+
+.var-table table {
+  font-size: 0.95em;
+  width: 100%;
+  table-layout: auto;
+}
+
+.var-table th,
+.var-table td {
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+  vertical-align: top;
+}
+
+.var-table th {
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #f8f9fa;
+}
+
+.var-table th:first-child,
+.var-table td:first-child {
+  min-width: 100px;
+  max-width: 150px;
+  width: auto;
+  white-space: nowrap;
+}
+
+.var-table th:last-child,
+.var-table td:last-child {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* 10. Link Styling - Elegant dotted underline */
+.var-table a,
+p a,
+td a {
+  text-decoration: none;
+  color: #2d5f7e;
+  border-bottom: 1px dotted #2d5f7e;
+  transition: all 0.2s ease-in-out;
+}
+
+.var-table a:hover,
+p a:hover,
+td a:hover {
+  color: #1e3a4f;
+  border-bottom-color: #1e3a4f;
+}
+
+#quarto-sidebar {
+  background-color: #ffffff; /* Pure white to match main content */
+  border-right: 1px solid #e5e7eb; /* Subtle border to define the edge */
+}
+
+form.aa-Form.d-flex {
+  background: #f8f9fa; /* Very light gray for search input */
+  border: none;
+  border-radius: 6px;
+}
+
+.tab-content {
+  margin: 0;
+  padding: 0;
+  border: #e5e7eb solid 2px;
+}
+
+.tab-pane {
+  border: none;
+}
+
+.nav-tabs .nav-link.active {
+  background-color: #ffffff;
+  color: #1a1a1a;
+  border-bottom-color: #2d5f7e; /* Nordic blue accent */
+}
+
+.nav-tabs .nav-link {
+  color: #4a5568; /* Muted slate for inactive tabs */
+  transition: color 0.2s ease-in-out;
+}
+
+.nav-tabs .nav-link:hover {
+  color: #2d5f7e; /* Nordic blue on hover */
+}
+
+/* For code chunks and inline code */
+/* Apply SF Mono to code blocks and inline code */
+code,
+pre code {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+#quarto-appendix.default {
+  background-color: transparent;
+}
+
+.quarto-reader-toggle-btn {
+  margin-top: 10px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); /* Softer shadow */
+  border: 1px solid #e5e7eb; /* Subtle border */
+  transition: all 0.2s ease-in-out;
+}
+
+.quarto-reader-toggle-btn:hover {
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  border-color: #2d5f7e; /* Nordic blue on hover */
+}

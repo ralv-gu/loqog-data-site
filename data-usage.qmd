@@ -1,0 +1,570 @@
+---
+title: "Using the Data"
+format:
+  html:
+    csl: utils/apa.csl
+
+bibliography: utils/references.bib
+jupyter: python3
+---
+
+This guide demonstrates how to load, join, and analyze the LoQoG datasets using common data analysis workflows. All examples use real URLs and can be executed directly without downloading files locally.
+
+## Key Principles
+
+### Composite Primary Keys
+
+Each dataset uses a **composite primary key** that guarantees unique records:
+
+- **Geographic Boundaries**: `(munqog_id, year)` or `(original_id, year)`
+- **Municipal Changes**: `(munqog_id, year)`
+- **Legal Documentation**: `(munqog_id, year)`
+
+When joining datasets, always use both components of the composite key for geographic/event log joins, or use `case_id` for event log/legal joins.
+
+### Stable Identifiers
+
+The `munqog_id` identifier is the **core linking variable** that enables time-consistent tracking:
+
+- **Format**: `{country_code}-{original_id}[-{version}]`
+- **Example**: `de-01001-1` (Germany, municipality 01001, version 1)
+- **Stability**: Remains constant when geography is unchanged
+- **Versioning**: Increments when boundaries change
+
+## Loading Individual Datasets
+
+### Loading Geographic Boundaries
+
+Geographic data is stored in GeoPackage format. Use spatial libraries to load:
+
+#### R
+
+```r
+library(sf)
+library(tidyverse)
+
+# Download and load Germany 2020 boundaries
+url <- "https://www.qogdata.pol.gu.se/loqog-data/de/geo/de_mun_2020.gpkg"
+tmp <- tempfile(fileext = ".gpkg")
+download.file(url, tmp, mode = "wb")
+geo <- st_read(tmp, quiet = TRUE)
+
+# View structure
+glimpse(geo)
+```
+
+#### Python
+
+```python
+import geopandas as gpd
+import pandas as pd
+
+# Load Germany 2020 boundaries directly
+url = "https://www.qogdata.pol.gu.se/loqog-data/de/geo/de_mun_2020.gpkg"
+geo = gpd.read_file(url)
+
+# View structure
+print(geo.info())
+print(geo.head())
+```
+
+### Loading Change Log
+
+Change logs are cumulative CSV files covering all years:
+
+#### R
+
+```r
+library(tidyverse)
+
+# Load Germany change log
+url <- "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes <- read_csv(url, show_col_types = FALSE)
+
+# View structure
+glimpse(changes)
+```
+
+#### Python
+
+```python
+import pandas as pd
+
+# Load Germany change log
+url = "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes = pd.read_csv(url, dtype={'original_id': str})
+
+# View structure
+print(changes.info())
+print(changes.head())
+```
+
+### Loading Legal Documentation
+
+Legal documentation follows the same pattern:
+
+#### R
+
+```r
+# Load Germany legal documentation
+url <- "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+legal <- read_csv(url, show_col_types = FALSE)
+
+glimpse(legal)
+```
+
+#### Python
+
+```python
+# Load Germany legal documentation
+url = "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+legal = pd.read_csv(url, dtype={'original_id': str})
+
+print(legal.info())
+```
+
+## Common Join Patterns
+
+### Join 1: Geographic Boundaries + Change Log
+
+This is the most common join, linking spatial data with change events.
+
+#### R
+
+```r
+library(sf)
+library(tidyverse)
+
+# Load both datasets
+geo_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/geo/de_mun_2020.gpkg"
+tmp <- tempfile(fileext = ".gpkg")
+download.file(geo_url, tmp, mode = "wb")
+geo_2020 <- st_read(tmp, quiet = TRUE)
+
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes <- read_csv(change_url, show_col_types = FALSE)
+
+# Join on composite key (munqog_id, year)
+geo_with_changes <- geo_2020 %>%
+  left_join(changes, by = c("munqog_id", "year"))
+
+# Example: Find all municipalities that underwent mergers in 2020
+mergers_2020 <- geo_with_changes %>%
+  filter(change_nature == "merger")
+
+# Plot municipalities that merged
+ggplot(mergers_2020) +
+  geom_sf(aes(fill = units_involved)) +
+  theme_minimal() +
+  labs(title = "German Municipalities Involved in Mergers (2020)",
+       fill = "Units Involved")
+```
+
+#### Python
+
+```python
+import geopandas as gpd
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load both datasets
+geo_url = "https://www.qogdata.pol.gu.se/loqog-data/de/geo/de_mun_2020.gpkg"
+geo_2020 = gpd.read_file(geo_url)
+
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes = pd.read_csv(change_url, dtype={'original_id': str})
+
+# Join on composite key (munqog_id, year)
+geo_with_changes = geo_2020.merge(
+    changes,
+    on=['munqog_id', 'year'],
+    how='left'
+)
+
+# Example: Find all municipalities that underwent mergers in 2020
+mergers_2020 = geo_with_changes[geo_with_changes['change_nature'] == 'merger']
+
+# Plot municipalities that merged
+fig, ax = plt.subplots(figsize=(12, 8))
+mergers_2020.plot(column='units_involved', legend=True, ax=ax)
+ax.set_title("German Municipalities Involved in Mergers (2020)")
+plt.show()
+```
+
+### Join 2: Change Log + Legal Documentation
+
+Link change events to their legal foundations.
+
+#### R
+
+```r
+# Load change log and legal documentation
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes <- read_csv(change_url, show_col_types = FALSE)
+
+legal_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+legal <- read_csv(legal_url, show_col_types = FALSE)
+
+# Join on case_id
+changes_with_law <- changes %>%
+  left_join(
+    legal %>% select(case_id, law_name, law_file_link, law_file_download),
+    by = "case_id"
+  )
+
+# View mergers with their legal documentation
+changes_with_law %>%
+  filter(change_nature == "merger") %>%
+  select(year, munqog_id, case_id, units_involved, law_name, law_file_link) %>%
+  head(10)
+```
+
+#### Python
+
+```python
+# Load change log and legal documentation
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+changes = pd.read_csv(change_url, dtype={'original_id': str})
+
+legal_url = "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+legal = pd.read_csv(legal_url, dtype={'original_id': str})
+
+# Join on case_id
+changes_with_law = changes.merge(
+    legal[['case_id', 'law_name', 'law_file_link', 'law_file_download']],
+    on='case_id',
+    how='left'
+)
+
+# View mergers with their legal documentation
+mergers_with_law = changes_with_law[changes_with_law['change_nature'] == 'merger'][
+    ['year', 'munqog_id', 'case_id', 'units_involved', 'law_name', 'law_file_link']
+].head(10)
+
+print(mergers_with_law)
+```
+
+### Join 3: All Three Datasets
+
+Combine geographic, change, and legal data.
+
+#### R
+
+```r
+# Load all three datasets
+geo_url <- "https://www.qogdata.pol.gu.se/loqog-data/be/geo/be_mun_2019.gpkg"
+tmp <- tempfile(fileext = ".gpkg")
+download.file(geo_url, tmp, mode = "wb")
+geo <- st_read(tmp, quiet = TRUE)
+
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/be/change/be_change_log.csv"
+changes <- read_csv(change_url, show_col_types = FALSE)
+
+legal_url <- "https://www.qogdata.pol.gu.se/loqog-data/be/law/be_legal.csv"
+legal <- read_csv(legal_url, show_col_types = FALSE)
+
+# Join all three
+full_data <- geo %>%
+  left_join(changes, by = c("munqog_id", "year")) %>%
+  left_join(
+    legal %>% select(case_id, law_name, law_file_download),
+    by = "case_id"
+  )
+
+# Example: Map municipalities by change type with legal links
+full_data %>%
+  filter(!is.na(change_nature)) %>%
+  select(munqog_id, mun_name, change_nature, law_name, geometry) %>%
+  head()
+```
+
+#### Python
+
+```python
+# Load all three datasets
+geo_url = "https://www.qogdata.pol.gu.se/loqog-data/be/geo/be_mun_2019.gpkg"
+geo = gpd.read_file(geo_url)
+
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/be/change/be_change_log.csv"
+changes = pd.read_csv(change_url, dtype={'original_id': str})
+
+legal_url = "https://www.qogdata.pol.gu.se/loqog-data/be/law/be_legal.csv"
+legal = pd.read_csv(legal_url, dtype={'original_id': str})
+
+# Join all three
+full_data = geo.merge(
+    changes,
+    on=['munqog_id', 'year'],
+    how='left'
+).merge(
+    legal[['case_id', 'law_name', 'law_file_download']],
+    on='case_id',
+    how='left'
+)
+
+# Example: View municipalities by change type with legal links
+changes_only = full_data[full_data['change_nature'].notna()][
+    ['munqog_id', 'mun_name', 'change_nature', 'law_name', 'geometry']
+].head()
+
+print(changes_only)
+```
+
+## Longitudinal Analysis Patterns
+
+### Time-Series: Tracking a Municipality Across Years
+
+#### R
+
+```r
+# Load multiple years for Finland
+years <- 2014:2024
+base_url <- "https://www.qogdata.pol.gu.se/loqog-data/fi/geo/fi_mun_"
+
+# Function to load a year
+load_year <- function(year) {
+  url <- paste0(base_url, year, ".gpkg")
+  tmp <- tempfile(fileext = ".gpkg")
+  download.file(url, tmp, mode = "wb", quiet = TRUE)
+  st_read(tmp, quiet = TRUE)
+}
+
+# Load all years
+all_years <- map_df(years, load_year)
+
+# Track a specific municipality across time
+municipality_id <- "fi-091"
+
+time_series <- all_years %>%
+  filter(munqog_id == municipality_id) %>%
+  select(year, munqog_id, mun_name, shape_area) %>%
+  arrange(year)
+
+# Plot area changes over time
+ggplot(time_series, aes(x = year, y = shape_area)) +
+  geom_line() +
+  geom_point() +
+  theme_minimal() +
+  labs(title = paste("Area Changes for", municipality_id),
+       x = "Year",
+       y = "Area (sq meters)")
+```
+
+#### Python
+
+```python
+import pandas as pd
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Load multiple years for Finland
+years = range(2014, 2025)
+base_url = "https://www.qogdata.pol.gu.se/loqog-data/fi/geo/fi_mun_"
+
+# Load all years
+all_years = []
+for year in years:
+    url = f"{base_url}{year}.gpkg"
+    geo = gpd.read_file(url)
+    all_years.append(geo)
+
+all_years_df = pd.concat(all_years, ignore_index=True)
+
+# Track a specific municipality across time
+municipality_id = "fi-091"
+
+time_series = all_years_df[all_years_df['munqog_id'] == municipality_id][
+    ['year', 'munqog_id', 'mun_name', 'shape_area']
+].sort_values('year')
+
+# Plot area changes over time
+plt.figure(figsize=(10, 6))
+plt.plot(time_series['year'], time_series['shape_area'], marker='o')
+plt.title(f"Area Changes for {municipality_id}")
+plt.xlabel("Year")
+plt.ylabel("Area (sq meters)")
+plt.grid(True, alpha=0.3)
+plt.show()
+```
+
+### Panel Analysis: Changes Over Time
+
+#### R
+
+```r
+# Load change log
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/es/change/es_change_log.csv"
+changes <- read_csv(change_url, show_col_types = FALSE)
+
+# Count changes by year and type
+change_summary <- changes %>%
+  filter(recorded_change == TRUE) %>%
+  count(year, change_nature) %>%
+  arrange(year, change_nature)
+
+# Plot changes over time
+ggplot(change_summary, aes(x = year, y = n, fill = change_nature)) +
+  geom_col() +
+  theme_minimal() +
+  labs(title = "Municipal Changes in Spain Over Time",
+       x = "Year",
+       y = "Number of Municipalities Affected",
+       fill = "Change Type")
+```
+
+#### Python
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load change log
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/es/change/es_change_log.csv"
+changes = pd.read_csv(change_url, dtype={'original_id': str})
+
+# Count changes by year and type
+change_summary = changes[changes['recorded_change'] == True].groupby(
+    ['year', 'change_nature']
+).size().reset_index(name='count')
+
+# Pivot for stacked bar chart
+change_pivot = change_summary.pivot(index='year', columns='change_nature', values='count').fillna(0)
+
+# Plot changes over time
+change_pivot.plot(kind='bar', stacked=True, figsize=(12, 6))
+plt.title("Municipal Changes in Spain Over Time")
+plt.xlabel("Year")
+plt.ylabel("Number of Municipalities Affected")
+plt.legend(title="Change Type")
+plt.tight_layout()
+plt.show()
+```
+
+## Cross-Country Comparisons
+
+### Comparing Change Patterns Across Countries
+
+#### R
+
+```r
+# Load change logs for multiple countries
+countries <- c("be", "de", "es", "fi", "pl")
+base_url <- "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Function to load a country's change log
+load_country_changes <- function(cc) {
+  url <- paste0(base_url, "/", cc, "/change/", cc, "_change_log.csv")
+  df <- read_csv(url, show_col_types = FALSE)
+  df$country <- cc
+  return(df)
+}
+
+# Load all countries
+all_changes <- map_df(countries, load_country_changes)
+
+# Compare change frequency across countries
+country_summary <- all_changes %>%
+  filter(recorded_change == TRUE) %>%
+  count(country, change_nature)
+
+# Plot comparison
+ggplot(country_summary, aes(x = country, y = n, fill = change_nature)) +
+  geom_col(position = "dodge") +
+  theme_minimal() +
+  labs(title = "Comparison of Municipal Changes Across Countries",
+       x = "Country",
+       y = "Number of Changes",
+       fill = "Change Type")
+```
+
+#### Python
+
+```python
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Load change logs for multiple countries
+countries = ["be", "de", "es", "fi", "pl"]
+base_url = "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Load all countries
+all_changes = []
+for cc in countries:
+    url = f"{base_url}/{cc}/change/{cc}_change_log.csv"
+    df = pd.read_csv(url, dtype={'original_id': str})
+    df['country'] = cc
+    all_changes.append(df)
+
+all_changes_df = pd.concat(all_changes, ignore_index=True)
+
+# Compare change frequency across countries
+country_summary = all_changes_df[all_changes_df['recorded_change'] == True].groupby(
+    ['country', 'change_nature']
+).size().reset_index(name='count')
+
+# Plot comparison
+pivot = country_summary.pivot(index='country', columns='change_nature', values='count').fillna(0)
+pivot.plot(kind='bar', figsize=(12, 6))
+plt.title("Comparison of Municipal Changes Across Countries")
+plt.xlabel("Country")
+plt.ylabel("Number of Changes")
+plt.legend(title="Change Type")
+plt.tight_layout()
+plt.show()
+```
+
+## Best Practices
+
+### Always Preserve Data Types
+
+When loading CSV files, ensure `original_id` is treated as text to preserve leading zeros:
+
+```r
+# R
+changes <- read_csv(url, col_types = cols(original_id = col_character()))
+```
+
+```python
+# Python
+changes = pd.read_csv(url, dtype={'original_id': str})
+```
+
+### Use Appropriate Joins
+
+- **Left join** when you want to keep all geographic records and add change information
+- **Inner join** when you only want records that have both geography and change data
+- **Case_id joins** to link change events to legal documentation
+
+### Filter Before Joining
+
+For large datasets, filter to relevant years/regions before joining to improve performance:
+
+```r
+# R: Filter before join
+geo_subset <- geo %>% filter(year >= 2020)
+changes_subset <- changes %>% filter(year >= 2020)
+
+joined <- geo_subset %>% left_join(changes_subset, by = c("munqog_id", "year"))
+```
+
+### Check for Missing Joins
+
+After joining, verify that the join worked as expected:
+
+```r
+# R: Check for unmatched records
+joined %>%
+  filter(is.na(change_nature)) %>%
+  count()
+```
+
+```python
+# Python: Check for unmatched records
+print(f"Unmatched records: {joined['change_nature'].isna().sum()}")
+```
+
+## Next Steps
+
+- **Explore dataset specifications** - Review detailed codebooks for each dataset
+- **Understand change classifications** - Learn the typology of territorial changes
+- **Download data** - Access files through interactive or programmatic methods

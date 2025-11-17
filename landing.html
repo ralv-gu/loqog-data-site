@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Local Map of Europe - LoQoG</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts: Roboto Mono -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ----------------------------------------------------
+     QoG Scandinavian Design System
+  -----------------------------------------------------*/
+      :root {
+        /* QoG Blues */
+        --qog-blue-dark: #01374a; /* institutional base */
+        --qog-blue: #0064ab; /* interactive, links */
+        --qog-blue-light: #bfcdcc; /* soft backgrounds */
+
+        /* Teal Ice */
+        --qog-teal: #007d76;
+        --qog-teal-light: #80bfbd;
+        --qog-teal-ice: #cde5e5;
+
+        /* Warm Accents */
+        --qog-orange: #fe8351;
+        --qog-peach: #fec1a7;
+        --qog-sand: #fee7dc;
+
+        /* Neutrals */
+        --qog-gray-bg: #f8f9fa;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a5568;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: var(--text-primary);
+        background: #ffffff;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      /* ----------------------------------------------------
+     HERO SECTION
+  -----------------------------------------------------*/
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 5rem 2rem;
+        background: linear-gradient(
+          180deg,
+          #ffffff 0%,
+          var(--qog-teal-ice) 250%
+        );
+      }
+
+      .hero-content {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .institution {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--qog-blue-dark);
+        letter-spacing: 0.1em;
+        margin-bottom: 0.4rem;
+      }
+
+      .project-title {
+        font-size: clamp(2.5rem, 5vw, 3.8rem);
+        font-weight: 800;
+        color: var(--qog-blue-dark);
+        letter-spacing: -0.02em;
+        margin-bottom: 1rem;
+      }
+
+      .project-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        margin-bottom: 2rem;
+      }
+
+      .project-description {
+        font-size: 1.08rem;
+        max-width: 720px;
+        color: var(--text-secondary);
+        margin-bottom: 2.5rem;
+      }
+
+      /* ----------------------------------------------------
+     KEY METRICS
+  -----------------------------------------------------*/
+      .stats-badges {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+      }
+
+      .stat-badge {
+        background: #ffffff;
+        border-left: 4px solid var(--qog-orange);
+        padding: 0.7rem 1rem;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .stat-badge:nth-child(2) {
+        border-left-color: var(--qog-teal);
+      }
+
+      .stat-badge:nth-child(3) {
+        border-left-color: var(--qog-peach);
+      }
+
+      .stat-badge strong {
+        color: var(--qog-blue-dark);
+        font-weight: 700;
+      }
+
+      .stat-percentage {
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.8rem;
+        font-weight: 300;
+        color: var(--text-secondary);
+        opacity: 0.75;
+      }
+
+      /* ----------------------------------------------------
+     BUTTONS
+  -----------------------------------------------------*/
+      .btn-primary-custom {
+        background: none;
+        border: none;
+        color: var(--qog-blue-dark);
+        font-weight: 600;
+        font-size: 1.05rem;
+        padding: 0; /* sin caja */
+        border-bottom: 1px dotted rgba(0, 60, 110, 0.45); /* subrayado punteado fino */
+        text-decoration: none;
+        transition: all 0.2s ease;
+      }
+
+      .btn-primary-custom:hover {
+        color: var(--qog-blue);
+        border-bottom-color: var(--qog-blue);
+        transform: translateY(-1px); /* micro lift elegante */
+        box-shadow: none;
+      }
+
+      /* ----------------------------------------------------
+     LAST UPDATE
+  -----------------------------------------------------*/
+      .last-update {
+        font-family: "Roboto Mono", monospace;
+        font-size: 0.75rem;
+        font-weight: 300;
+        color: var(--text-secondary);
+        opacity: 0.6;
+        text-align: center;
+        margin-top: 4rem;
+        padding-bottom: 1rem;
+      }
+
+      @media (max-width: 768px) {
+        .hero {
+          min-height: auto;
+          padding: 3rem 1.5rem;
+        }
+
+        .stats-badges {
+          flex-direction: column;
+        }
+
+        .btn-primary-custom {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="institution">University of Gothenburg</div>
+        <div class="institution">Quality of Government Institute</div>
+        <div
+          class="institution"
+          style="margin-bottom: 1.5rem; font-weight: 600"
+        >
+          Local Quality of Government Project
+        </div>
+
+        <h1 class="project-title">The Local Map of Europe</h1>
+
+        <p class="project-subtitle">
+          Municipal Transformations · 35 European Countries (2014–2024)
+        </p>
+
+        <p class="project-description">
+          This dataset reconstructs a fully comparable map of Europe's
+          municipalities from 2014 to 2024. By harmonizing all geographic
+          changes over time into a single, stable identifier per local unit, it
+          solves the problem of inconsistent boundaries and enables robust
+          longitudinal analysis.
+        </p>
+
+        <!-- KEY METRICS -->
+        <div class="stats-badges">
+          <div class="stat-badge">
+            <span><strong>22 / 35</strong> Countries Processed</span>
+            <span class="stat-percentage">63%</span>
+          </div>
+          <div class="stat-badge">
+            <span
+              ><strong>947,191 / 994,118</strong> Municipalities Processed</span
+            >
+            <span class="stat-percentage">95%</span>
+          </div>
+          <div class="stat-badge">
+            <strong>9,667</strong> Municipal Changes Identified
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <a href="overview.html" class="btn-primary-custom"
+          >Explore the Dataset</a
+        >
+
+        <!-- LAST UPDATE -->
+        <div class="last-update">Last updated: November 17, 2025</div>
+      </div>
+    </section>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

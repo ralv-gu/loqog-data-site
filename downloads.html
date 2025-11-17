@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Downloads - LoQoG Data</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ----------------------------------------------------
+         QoG Scandinavian Design System
+      -----------------------------------------------------*/
+      :root {
+        /* QoG Blues */
+        --qog-blue-dark: #01374a;
+        --qog-blue: #0064ab;
+        --qog-blue-light: #bfcdcc;
+
+        /* Teal Ice */
+        --qog-teal: #007d76;
+        --qog-teal-light: #80bfbd;
+        --qog-teal-ice: #cde5e5;
+
+        /* Warm Accents */
+        --qog-orange: #fe8351;
+        --qog-peach: #fec1a7;
+        --qog-sand: #fee7dc;
+
+        /* Neutrals */
+        --qog-gray-bg: #f8f9fa;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a5568;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        color: var(--text-primary);
+        background: #ffffff;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      /* ----------------------------------------------------
+         HEADER SECTION
+      -----------------------------------------------------*/
+      .header {
+        background: linear-gradient(
+          180deg,
+          #ffffff 0%,
+          var(--qog-teal-ice) 100%
+        );
+        padding: 3rem 2rem 2rem;
+        border-bottom: 1px solid rgba(0, 100, 171, 0.1);
+      }
+
+      .header-content {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .institution {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--qog-blue-dark);
+        letter-spacing: 0.1em;
+        margin-bottom: 0.3rem;
+      }
+
+      .page-title {
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 800;
+        color: var(--qog-blue-dark);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+      }
+
+      .page-subtitle {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 0;
+      }
+
+      /* ----------------------------------------------------
+         DOWNLOADS SECTION
+      -----------------------------------------------------*/
+      .downloads-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 2rem;
+      }
+
+      .download-section {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border-left: 4px solid var(--qog-orange);
+      }
+
+      .download-section:nth-child(2) {
+        border-left-color: var(--qog-teal);
+      }
+
+      .download-section:nth-child(3) {
+        border-left-color: var(--qog-peach);
+      }
+
+      .section-number {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        letter-spacing: 0.1em;
+        margin-bottom: 0.5rem;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--qog-blue-dark);
+        margin-bottom: 0.5rem;
+      }
+
+      .section-description {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+      }
+
+      .download-controls {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: end;
+        margin-bottom: 1rem;
+      }
+
+      .form-group {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--qog-blue-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+      }
+
+      .form-select {
+        border: 2px solid var(--qog-blue-light);
+        border-radius: 6px;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        transition: all 0.2s ease;
+      }
+
+      .form-select:focus {
+        border-color: var(--qog-blue);
+        box-shadow: 0 0 0 3px rgba(0, 100, 171, 0.1);
+        outline: none;
+      }
+
+      .btn-download {
+        background: var(--qog-blue-dark);
+        color: #ffffff;
+        border: none;
+        padding: 0.7rem 1.8rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .btn-download:hover {
+        background: var(--qog-blue);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 100, 171, 0.2);
+      }
+
+      .btn-download:active {
+        transform: translateY(0);
+      }
+
+      .btn-download:disabled {
+        background: var(--qog-gray-bg);
+        color: var(--text-secondary);
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .file-info {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        padding: 0.8rem;
+        background: var(--qog-gray-bg);
+        border-radius: 4px;
+        font-family: "Monaco", "Menlo", "Courier New", monospace;
+      }
+
+      .back-link {
+        color: var(--qog-blue-dark);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        border-bottom: 1px dotted rgba(0, 60, 110, 0.45);
+        transition: all 0.2s ease;
+        display: inline-block;
+        margin-bottom: 2rem;
+      }
+
+      .back-link:hover {
+        color: var(--qog-blue);
+        border-bottom-color: var(--qog-blue);
+      }
+
+      /* ----------------------------------------------------
+         BREADCRUMBS
+      -----------------------------------------------------*/
+      .breadcrumbs {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 1rem 2rem 0;
+        font-size: 0.85rem;
+      }
+
+      .breadcrumbs a {
+        color: var(--qog-blue);
+        text-decoration: none;
+        transition: color 0.2s ease;
+      }
+
+      .breadcrumbs a:hover {
+        color: var(--qog-blue-dark);
+        text-decoration: underline;
+      }
+
+      .breadcrumbs span {
+        color: var(--text-secondary);
+        margin: 0 0.5rem;
+      }
+
+      .breadcrumbs .current {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      /* ----------------------------------------------------
+         PAGE NAVIGATION (Prev/Next)
+      -----------------------------------------------------*/
+      .page-navigation {
+        max-width: 900px;
+        margin: 3rem auto 0;
+        padding: 2rem;
+        border-top: 1px solid var(--qog-blue-light);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: 6px;
+        text-decoration: none;
+        color: var(--qog-blue-dark);
+        background: var(--qog-gray-bg);
+        transition: all 0.2s ease;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .nav-link:hover {
+        background: var(--qog-blue);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 100, 171, 0.2);
+      }
+
+      .nav-link.prev::before {
+        content: "←";
+        font-size: 1.2rem;
+      }
+
+      .nav-link.next::after {
+        content: "→";
+        font-size: 1.2rem;
+      }
+
+      .nav-link-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.7;
+      }
+
+      .nav-link-title {
+        font-size: 0.95rem;
+      }
+
+      /* ----------------------------------------------------
+         RESPONSIVE
+      -----------------------------------------------------*/
+      @media (max-width: 768px) {
+        .header {
+          padding: 2rem 1.5rem 1.5rem;
+        }
+
+        .downloads-container {
+          padding: 2rem 1.5rem;
+        }
+
+        .download-section {
+          padding: 1.5rem;
+        }
+
+        .download-controls {
+          flex-direction: column;
+        }
+
+        .form-group {
+          width: 100%;
+        }
+
+        .btn-download {
+          width: 100%;
+        }
+
+        .breadcrumbs {
+          padding: 1rem 1.5rem 0;
+        }
+
+        .page-navigation {
+          flex-direction: column;
+          gap: 1rem;
+          padding: 1.5rem;
+        }
+
+        .nav-link {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- BREADCRUMBS -->
+    <nav class="breadcrumbs">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <a href="#downloads">Downloads</a>
+      <span>/</span>
+      <span class="current">Interactive Downloads</span>
+    </nav>
+
+    <!-- HEADER -->
+    <section class="header">
+      <div class="header-content">
+        <div class="institution">University of Gothenburg</div>
+        <div class="institution">Quality of Government Institute</div>
+        <h1 class="page-title">Download Data</h1>
+        <p class="page-subtitle">
+          Access harmonized municipal data for European countries (2014–2024)
+        </p>
+      </div>
+    </section>
+
+    <!-- DOWNLOADS -->
+    <div class="downloads-container">
+
+      <!-- SECTION 1: GEOGRAPHIC FILES -->
+      <div class="download-section">
+        <div class="section-number">01 · Geographic Data</div>
+        <h2 class="section-title">Municipal Boundaries</h2>
+        <p class="section-description">
+          Download GeoPackage files containing municipal boundaries with QoG
+          codes. Select a country and year to access the spatial data with all
+          harmonized identifiers and NUTS classifications.
+        </p>
+
+        <div class="download-controls">
+          <div class="form-group">
+            <label for="geo-country" class="form-label">Country</label>
+            <select id="geo-country" class="form-select">
+              <option value="">Select country...</option>
+              <option value="at">Austria</option>
+              <option value="be">Belgium</option>
+              <option value="ch">Switzerland</option>
+              <option value="hr">Croatia</option>
+              <option value="en">England</option>
+              <option value="fi">Finland</option>
+              <option value="fr">France</option>
+              <option value="de">Germany</option>
+              <option value="el">Greece</option>
+              <option value="is">Iceland</option>
+              <option value="lv">Latvia</option>
+              <option value="li">Liechtenstein</option>
+              <option value="lu">Luxembourg</option>
+              <option value="mt">Malta</option>
+              <option value="nl">Netherlands</option>
+              <option value="pl">Poland</option>
+              <option value="pt">Portugal</option>
+              <option value="sc">Scotland</option>
+              <option value="sl">Slovenia</option>
+              <option value="es">Spain</option>
+              <option value="wl">Wales</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="geo-year" class="form-label">Year</label>
+            <select id="geo-year" class="form-select">
+              <option value="">Select year...</option>
+              <option value="2014">2014</option>
+              <option value="2015">2015</option>
+              <option value="2016">2016</option>
+              <option value="2017">2017</option>
+              <option value="2018">2018</option>
+              <option value="2019">2019</option>
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+            </select>
+          </div>
+
+          <button
+            id="btn-geo"
+            class="btn-download"
+            onclick="downloadGeo()"
+            disabled
+          >
+            Download
+          </button>
+        </div>
+
+        <div id="geo-info" class="file-info" style="display: none"></div>
+      </div>
+
+      <!-- SECTION 2: CHANGE LOG -->
+      <div class="download-section">
+        <div class="section-number">02 · Territorial Changes</div>
+        <h2 class="section-title">Change Log</h2>
+        <p class="section-description">
+          Complete record of all territorial changes (mergers, dissolutions,
+          boundary transfers) affecting municipalities from 2014 to 2024.
+          Includes case identifiers, change types, and detailed descriptions.
+        </p>
+
+        <div class="download-controls">
+          <div class="form-group">
+            <label for="change-country" class="form-label">Country</label>
+            <select id="change-country" class="form-select">
+              <option value="">Select country...</option>
+              <option value="at">Austria</option>
+              <option value="be">Belgium</option>
+              <option value="en">England</option>
+              <option value="fi">Finland</option>
+              <option value="fr">France</option>
+              <option value="de">Germany</option>
+              <option value="el">Greece</option>
+              <option value="is">Iceland</option>
+              <option value="lv">Latvia</option>
+              <option value="lu">Luxembourg</option>
+              <option value="nl">Netherlands</option>
+              <option value="pl">Poland</option>
+              <option value="pt">Portugal</option>
+              <option value="sc">Scotland</option>
+              <option value="sl">Slovenia</option>
+              <option value="es">Spain</option>
+              <option value="ch">Switzerland</option>
+            </select>
+          </div>
+
+          <button
+            id="btn-change"
+            class="btn-download"
+            onclick="downloadChange()"
+            disabled
+          >
+            Download
+          </button>
+        </div>
+
+        <div id="change-info" class="file-info" style="display: none"></div>
+      </div>
+
+      <!-- SECTION 3: LEGAL DOCUMENTATION -->
+      <div class="download-section">
+        <div class="section-number">03 · Legal Documentation</div>
+        <h2 class="section-title">Legal References</h2>
+        <p class="section-description">
+          Legal documentation and official sources for all recorded territorial
+          changes. Includes law names, file references, and direct download
+          links to original legislation.
+        </p>
+
+        <div class="download-controls">
+          <div class="form-group">
+            <label for="legal-country" class="form-label">Country</label>
+            <select id="legal-country" class="form-select">
+              <option value="">Select country...</option>
+              <option value="at">Austria</option>
+              <option value="be">Belgium</option>
+              <option value="ch">Switzerland</option>
+              <option value="hr">Croatia</option>
+              <option value="en">England</option>
+              <option value="fi">Finland</option>
+              <option value="fr">France</option>
+              <option value="de">Germany</option>
+              <option value="el">Greece</option>
+              <option value="is">Iceland</option>
+              <option value="lv">Latvia</option>
+              <option value="li">Liechtenstein</option>
+              <option value="lu">Luxembourg</option>
+              <option value="mt">Malta</option>
+              <option value="nl">Netherlands</option>
+              <option value="pl">Poland</option>
+              <option value="pt">Portugal</option>
+              <option value="sc">Scotland</option>
+              <option value="sl">Slovenia</option>
+              <option value="es">Spain</option>
+              <option value="wl">Wales</option>
+            </select>
+          </div>
+
+          <button
+            id="btn-legal"
+            class="btn-download"
+            onclick="downloadLegal()"
+            disabled
+          >
+            Download
+          </button>
+        </div>
+
+        <div id="legal-info" class="file-info" style="display: none"></div>
+      </div>
+    </div>
+
+    <!-- PAGE NAVIGATION -->
+    <nav class="page-navigation">
+      <a href="4.10_nongeo.html" class="nav-link prev">
+        <div>
+          <div class="nav-link-label">Previous</div>
+          <div class="nav-link-title">Non-Geographic Changes</div>
+        </div>
+      </a>
+      <a href="downloads-code.html" class="nav-link next">
+        <div>
+          <div class="nav-link-label">Next</div>
+          <div class="nav-link-title">Programmatic Access</div>
+        </div>
+      </a>
+    </nav>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Base URL for data files
+      const BASE_URL = "https://www.qogdata.pol.gu.se/loqog-data";
+
+      // Enable/disable buttons based on selection
+      document.getElementById("geo-country").addEventListener("change", updateGeoButton);
+      document.getElementById("geo-year").addEventListener("change", updateGeoButton);
+      document.getElementById("change-country").addEventListener("change", updateChangeButton);
+      document.getElementById("legal-country").addEventListener("change", updateLegalButton);
+
+      function updateGeoButton() {
+        const country = document.getElementById("geo-country").value;
+        const year = document.getElementById("geo-year").value;
+        const btn = document.getElementById("btn-geo");
+        const info = document.getElementById("geo-info");
+
+        if (country && year) {
+          btn.disabled = false;
+          const filename = `${country}_mun_${year}.gpkg`;
+          info.textContent = `File: ${filename}`;
+          info.style.display = "block";
+        } else {
+          btn.disabled = true;
+          info.style.display = "none";
+        }
+      }
+
+      function updateChangeButton() {
+        const country = document.getElementById("change-country").value;
+        const btn = document.getElementById("btn-change");
+        const info = document.getElementById("change-info");
+
+        if (country) {
+          btn.disabled = false;
+          const filename = `${country}_change_log.csv`;
+          info.textContent = `File: ${filename}`;
+          info.style.display = "block";
+        } else {
+          btn.disabled = true;
+          info.style.display = "none";
+        }
+      }
+
+      function updateLegalButton() {
+        const country = document.getElementById("legal-country").value;
+        const btn = document.getElementById("btn-legal");
+        const info = document.getElementById("legal-info");
+
+        if (country) {
+          btn.disabled = false;
+          const filename = `${country}_legal.csv`;
+          info.textContent = `File: ${filename}`;
+          info.style.display = "block";
+        } else {
+          btn.disabled = true;
+          info.style.display = "none";
+        }
+      }
+
+      function downloadGeo() {
+        const country = document.getElementById("geo-country").value;
+        const year = document.getElementById("geo-year").value;
+
+        if (!country || !year) {
+          alert("Please select both country and year");
+          return;
+        }
+
+        const filename = `${country}_mun_${year}.gpkg`;
+        const url = `${BASE_URL}/${country}/geo/${filename}`;
+        triggerDownload(url, filename);
+      }
+
+      function downloadChange() {
+        const country = document.getElementById("change-country").value;
+
+        if (!country) {
+          alert("Please select a country");
+          return;
+        }
+
+        const filename = `${country}_change_log.csv`;
+        const url = `${BASE_URL}/${country}/change/${filename}`;
+        triggerDownload(url, filename);
+      }
+
+      function downloadLegal() {
+        const country = document.getElementById("legal-country").value;
+
+        if (!country) {
+          alert("Please select a country");
+          return;
+        }
+
+        const filename = `${country}_legal.csv`;
+        const url = `${BASE_URL}/${country}/law/${filename}`;
+        triggerDownload(url, filename);
+      }
+
+      function triggerDownload(url, filename) {
+        // Use hidden iframe to trigger download without CORS issues
+        const iframe = document.createElement("iframe");
+        iframe.style.display = "none";
+        iframe.src = url;
+        document.body.appendChild(iframe);
+
+        // Remove iframe after a delay
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>

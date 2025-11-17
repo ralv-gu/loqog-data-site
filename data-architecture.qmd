@@ -1,0 +1,247 @@
+---
+title: "Data Architecture"
+format:
+  html:
+    csl: utils/apa.csl
+
+bibliography: utils/references.bib
+jupyter: python3
+---
+
+The LoQoG data architecture is designed to document both change and continuity in European municipal boundaries. By capturing every merger, split, transfer, and others alongside corresponding legal identifier shifts, we enable researchers to trace the full territorial and administrative evolution of any municipality from 2014 through 2024.
+
+## Design Principles
+
+The data architecture rests on three guiding principles:
+
+1. **Alignment with research goals** - The structure directly supports longitudinal analysis and cross-national comparison at the municipal level
+2. **Maximum flexibility** - Users can attach their own variables and merge only the datasets they need without loading unnecessary data
+3. **Seamless NUTS interoperability** - Full compatibility with the European Union's territorial hierarchy ([NUTS](https://ec.europa.eu/eurostat/web/nuts/background) levels 1–3)
+
+These principles drive every structural decision, from file formats to table schemas to identifier design.
+
+## File-Based Architecture
+
+The project is released as a **file-based system**: users download self-contained GeoPackage or CSV files instead of connecting to a live server or database. This approach offers several critical advantages:
+
+### Advantages
+
+**Complete Autonomy**
+- No dependency on server availability or API changes
+- Work offline once files are downloaded
+- Full control over data versions and snapshots
+
+**Selective Loading**
+- Download only the countries and years you need
+- Avoid loading gigabytes of data when analyzing a single country
+- Reduce memory footprint in analytical environments
+
+**Long-Term Preservation**
+- Open, non-proprietary formats ensure accessibility decades from now
+- No risk of API deprecation or service discontinuation
+- Self-documenting files with embedded metadata
+
+**Performance at Scale**
+- Optimized file formats (GeoPackage, CSV) load efficiently in Python, R, Julia, QGIS
+- No network latency during analysis
+- Parallel processing across multiple files when analyzing multiple countries
+
+### Scale Justification
+
+The sheer volume of information provides an additional, practical argument for this architecture. Consider France as an example:
+
+- Across the eleven reference years 2014–2024, we maintain **388,317 municipal polygons** (≈35,000 per year)
+- Even when stored as efficient GeoPackage layers, the complete French stack occupies **2,582,448,132 bytes (≈2.58 GB)**
+- This averages to approximately **6,650 bytes per polygon**
+- Scaled to all 35 countries, each new annual release adds on the order of **one gigabyte of geometry**, before any thematic attributes are attached
+
+By keeping the geometry, change-tracking, legal provenance, and NUTS concordance in **separate but inter-linked tables**, we:
+- Avoid a single monolithic file that would be unwieldy to load and process
+- Minimize redundancy (legal documents don't duplicate across every municipality-year)
+- Ensure that each layer streams quickly in any analytics environment
+- Enable users to work with subsets without loading the full dataset
+
+In short, the project is a **living, ever-growing asset**, and maintaining lean, easily joined files is not a convenience, it is a necessity.
+
+## Modular Structure
+
+The system comprises three interlocking datasets, each published in open formats (GeoPackage, CSV) to ensure full reproducibility and interoperability:
+
+### 1. Geographic Boundaries Dataset
+
+**Purpose**: Store the official polygon or multipolygon footprint of every municipality for a given reference year
+
+**Format**: GeoPackage (`.gpkg`) - one file per country-year combination
+
+**Key Features**:
+- Preserves geodetic accuracy and topological consistency
+- Compatible with standard GIS tools (QGIS, ArcGIS, etc.)
+- Includes stable identifiers (`munqog_id`) and official codes (`original_id`)
+- Contains municipality names, areas, and NUTS classifications
+- Projection: ETRS89 / LAEA Europe (EPSG:3035) for area-preserving comparisons
+
+**Temporal Packaging**: Annual layers
+- Each file represents a single reference year (e.g., `de_mun_2020.gpkg`)
+- Users download only the years needed for their analysis
+- File naming pattern: `{country_code}_mun_{year}.gpkg`
+
+### 2. Municipal Changes Dataset
+
+**Purpose**: Flag and classify every boundary event, track identifier lifespans, and group related alterations
+
+**Format**: CSV - one cumulative file per country covering all years
+
+**Key Features**:
+- Documents both geographic changes (mergers, splits) and non-geographic changes (name changes, identifier reassignments)
+- Classifies changes using a comprehensive typology (merger, split, transfer, dissolution, etc.)
+- Tracks the full lifespan of every internal (`munqog_id`) and official (`original_id`) identifier
+- Groups related alterations under a common `case_id` for multi-municipality events
+- Records name and identifiers shifts (inherited_name, new_id, will_cease_existence, etc.)
+
+**Temporal Packaging**: Cumulative series
+- Single file contains all changes from 2014 to present
+- New changes appended as subsequent years are processed
+- File naming pattern: `{country_code}_change_log.csv`
+
+### 3. Legal Documentation Dataset
+
+**Purpose**: Catalogue the legal acts that authorize each change with verifiable sources
+
+**Format**: CSV - one cumulative file per country covering all years
+
+**Key Features**:
+- Official legal act titles and names
+- URLs to government legislative sources (`law_file_link`)
+- Persistent download URLs to archived PDF documents (`law_file_download`)
+- Links to change events via `case_id`
+- Ensures transparency and reproducibility of change classifications
+
+**Temporal Packaging**: Cumulative series
+- Single file contains all legal documentation from 2014 to present
+- Updated as new territorial changes occur
+- File naming pattern: `{country_code}_legal.csv`
+
+## Data Format: Long/Tidy Structure
+
+All datasets follow a **long ("tidy") layout** [@wickham2014tidy]:
+- Each row holds **one, and only one, observation** with its contextual identifiers
+- Every column represents a **single, well-defined attribute**
+- No wide-format pivoting required before analysis
+
+### Why Tidy Format?
+
+**Analytical Efficiency**
+- Compatible with `dplyr`, `pandas`, `data.table`, and other modern data manipulation libraries
+- Supports efficient filtering, grouping, and aggregation operations
+- Enables straightforward joins across datasets
+
+**Clarity and Simplicity**
+- Each observation is self-contained with all necessary context
+- Column names directly correspond to variable names in analysis code
+- No ambiguity about what each row represents
+
+**Scalability**
+- Adding new years or countries simply appends rows
+- New attributes can be added as columns without restructuring existing data
+- Supports streaming and chunk-based processing for large datasets
+
+## Relational Design
+
+The three datasets form a **relational whole**, stitched together by stable shared keys:
+
+### Primary Keys
+
+**Geographic Boundaries**
+- Composite key: `(munqog_id, year)` or `(original_id, year)`
+- Guarantees one geometry per municipality-year combination
+
+**Municipal Changes**
+- Composite key: `(munqog_id, year)`
+- Guarantees one record per municipality-year combination
+
+**Legal Documentation**
+- Composite key: `(munqog_id, year)`
+- Guarantees one record per municipality-year combination
+
+### Join Keys
+
+**To link boundaries with changes**:
+```r
+# R example
+geo_with_changes <- geo_data %>%
+  left_join(change_log, by = c("munqog_id", "year"))
+```
+
+**To link changes with legal documentation**:
+```r
+# R example
+changes_with_laws <- change_log %>%
+  left_join(legal_data, by = "case_id")
+```
+
+**To link all three datasets**:
+```r
+# R example
+full_data <- geo_data %>%
+  left_join(change_log, by = c("munqog_id", "year")) %>%
+  left_join(legal_data, by = "case_id")
+```
+
+## Country Uniformity and Scalability
+
+Because **every country follows the same three-dataset schema**, integrating new national case studies is straightforward:
+
+1. Add the country's GeoPackage files to the `geo` directory
+2. Add the country's change_log CSV to the `change` directory
+3. Add the country's legal CSV to the `law` directory
+
+This design guarantees **scalability**: as the project grows to encompass additional European nations or extends to future years, the unified structure remains intact, allowing seamless cross-national comparisons and longitudinal analyses.
+
+### Extensibility: Thematic Add-Ons
+
+The core three-dataset architecture can be extended with **thematic add-ons**—procurement records, electoral returns, satellite-derived indicators, economic data, etc.
+
+Since these thematic files inherit the **same stable keys** (`munqog_id`, `year`), they merge seamlessly with the geographical core, preserving the relational integrity of the entire system. Thematic datasets act as an extensible "bucket" that grows independently without requiring restructuring of the core files.
+
+## Summary Table
+
+<div class="table-responsive">
+<table class="table table-bordered table-sm">
+  <thead>
+    <tr>
+      <th>Dataset</th>
+      <th>Purpose and Scope</th>
+      <th>Format</th>
+      <th>Temporal Packaging</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Geographic Boundaries</strong></td>
+      <td>Stores the official polygon or multipolygon footprint of every municipality for a given reference year. Each feature carries the municipality's original national code and the project's permanent internal identifier.</td>
+      <td>GeoPackage (.gpkg)</td>
+      <td>Annual layer<br>(one file per country-year)</td>
+    </tr>
+    <tr>
+      <td><strong>Municipal Changes</strong></td>
+      <td>Flags whether a municipality underwent a boundary event or non-geographical change, classifies the event, tracks the full lifespan of every identifier, and groups related alterations under a common case_id.</td>
+      <td>CSV</td>
+      <td>Cumulative series<br>(one file per country, all years)</td>
+    </tr>
+    <tr>
+      <td><strong>Legal Documentation</strong></td>
+      <td>Catalogues the legal acts that authorize each change, providing the act title, official reference URL, and a persistent URL to the downloadable document.</td>
+      <td>CSV</td>
+      <td>Cumulative series<br>(one file per country, all years)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+## Next Steps
+
+With this architectural foundation in place, you can:
+- **Explore dataset specifications** - Review detailed codebooks for each dataset
+- **Learn joining patterns** - See practical examples of linking datasets
+- **Understand change classifications** - Dive into the typology of territorial changes
+- **Access the data** - Download files through interactive or programmatic methods

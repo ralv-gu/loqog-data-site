@@ -1,0 +1,456 @@
+---
+title: "Legal Documentation Dataset"
+format:
+  html:
+    csl: utils/apa.csl
+
+bibliography: utils/references.bib
+jupyter: python3
+---
+
+This document explains the structure, conventions, and recommended usage patterns for the legal documentation dataset. This dataset provides comprehensive legal references and documentation for all recorded territorial changes affecting European municipalities from 2014 to 2024.
+
+Each legal documentation file links territorial changes to their official legal acts, providing law names, file references, and download URLs to original legislation. The dataset serves as a crucial bridge between the change event records and their official legal foundation.
+
+## Dataset snapshot
+
+| Item         | Description                                                         |
+|--------------|---------------------------------------------------------------|
+| Coverage     | 35 European countries with recorded territorial changes
+| Time span    | 2014 – 2024                               |
+| File format  | CSV (`.csv`)                             |
+| Encoding   | UTF-8
+| File name   | `<country_code>`_legal.csv
+| Primary key | `(munqog_id, year)` — composite key; guarantees one record per municipality-year
+
+## Accessing Legal Documentation Files
+
+The LoQoG legal documentation datasets are hosted on the server at `https://www.qogdata.pol.gu.se/loqog-data`. The files follow a structured URL pattern that facilitates programmatic access:
+
+### URL Pattern
+
+```
+https://www.qogdata.pol.gu.se/loqog-data/{country_code}/law/{country_code}_legal.csv
+```
+
+Where `{country_code}` is the two-letter ISO 3166-1 alpha-2 country identifier (e.g., `be` for Belgium, `de` for Germany) as listed in the [Eurostat glossary of country codes](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Country_codes).
+
+### Example URL
+
+For Germany's legal documentation:
+```
+https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv
+```
+
+### Individual Law Files
+
+In addition to the legal CSV file, individual law documents (typically PDFs) are accessible via URLs provided in the `law_file_download` column. These follow the pattern:
+
+```
+https://www.qogdata.pol.gu.se/loqog-data/{country_code}/law/{law_file_name}
+```
+
+For interactive downloads and a complete list of available countries, visit the [Download Data](downloads.html) page. For programmatic access patterns and code examples, see [Downloads for Code](downloads-code.html).
+
+## Codebook
+
+Below, each field is documented with its type, description, example values, and constraints. The composite primary key `(munqog_id, year)` guarantees one record per municipality-year combination.
+
+::: {.var-section}
+### **`year`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>INTEGER</td></tr>
+<tr><td>Description</td><td>Four-digit calendar year in which the territorial change took legal effect</td></tr>
+<tr><td>Example</td><td>2015</td></tr>
+<tr><td>Constraints</td><td>Ranges 2014 – 2024. Part of the composite primary key (used for joins with other tables).</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`original_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Official national municipality identifier as issued by the country's statistical authority</td></tr>
+<tr><td>Example</td><td>01001</td></tr>
+<tr><td>Constraints</td><td>Often begins with leading zeros; treat as text to preserve formatting and ensure reliable joins.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`munqog_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Project's stable identifier that remains constant across years when geography is unchanged, enabling consistent tracking of the same territory</td></tr>
+<tr><td>Example</td><td>de-01001-1</td></tr>
+<tr><td>Constraints</td><td>Format: <code>{country_code}-{original_id}[-{version}]</code>. Part of the composite primary key.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`case_id`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Identifier that groups all municipalities involved in the same legal change event. Links to the change_log dataset.</td></tr>
+<tr><td>Example</td><td>de-m-1-2014-2015</td></tr>
+<tr><td>Constraints</td><td>Unique within each country; used to join with change_log dataset.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`law_name`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Official title of the legal act that enacted the territorial change</td></tr>
+<tr><td>Example</td><td>Gesetz zur Neugliederung der Gemeinden im Raum Aachen</td></tr>
+<tr><td>Constraints</td><td>Nullable when change is detected but law lacks an identifiable name or title.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`law_file_name`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>File name of the legal document as stored in the LoQoG data repository</td></tr>
+<tr><td>Example</td><td>de-m-1-2014-2015.pdf</td></tr>
+<tr><td>Constraints</td><td>Nullable when legal documentation is not available or could not be retrieved.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`law_file_link`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>URL to the official legal document on the government or legislative authority's website</td></tr>
+<tr><td>Example</td><td>https://www.gesetze-im-internet.de/aachgg/BJNR012610972.html</td></tr>
+<tr><td>Constraints</td><td>Nullable when no official online reference is available. May become invalid over time if source websites change.</td></tr>
+</tbody>
+</table>
+:::
+
+::: {.var-section}
+### **`law_file_download`** {.var-name-highlight}
+:::
+
+::: {.var-table}
+<table>
+<thead>
+<tr><th>Property</th><th>Details</th></tr>
+</thead>
+<tbody>
+<tr><td>Type</td><td>TEXT</td></tr>
+<tr><td>Description</td><td>Direct download URL to the legal document as hosted by the Quality of Government Institute data repository</td></tr>
+<tr><td>Example</td><td>https://www.qogdata.pol.gu.se/loqog-data/de/law/de-m-1-2014-2015.pdf</td></tr>
+<tr><td>Constraints</td><td>Nullable when legal documentation file is not available. Provides stable, long-term access to law documents.</td></tr>
+</tbody>
+</table>
+:::
+
+## Relationship to Other Datasets
+
+The legal documentation dataset serves as auxiliary documentation that complements the change_log dataset:
+
+- **Change Log** (`{country_code}_change_log.csv`): Contains the complete record of all territorial changes with classification codes and descriptions. Join via `case_id` to link changes to their legal documentation.
+
+- **Geographic Files** (`{country_code}_mun_{year}.gpkg`): Contains the actual boundary geometries. Join via `(munqog_id, year)` or `(original_id, year)` to link legal documentation to spatial data.
+
+The legal dataset does **not** include fields such as `change_nature`, `sub_change_nature`, `units_involved`, `change_direction`, or `shape_area`, which are found in the change_log dataset. For details on change classification codes (e.g., merger, split), refer to the [Classification of Municipal Changes Tables](4.1_table_results.html) and the [Municipal Changes](5.4_event-log.html) documentation.
+
+## Code Use Case Examples
+
+The example R and Python scripts demonstrate how to load legal documentation files directly from the web, join them with change_log data, and download individual law documents. All examples use live URLs, so you can reproduce the results without saving data locally.
+
+### Loading and Exploring Legal Documentation
+
+#### R code
+
+```r
+# Load necessary libraries
+library(tidyverse)
+
+# URL to Belgium's legal documentation
+url <- "https://www.qogdata.pol.gu.se/loqog-data/be/law/be_legal.csv"
+
+# Read the CSV file directly from the URL
+legal <- read_csv(url)
+
+# View the structure
+glimpse(legal)
+
+# Check which years have legal documentation
+legal %>%
+  count(year) %>%
+  arrange(year)
+
+# View municipalities with legal references
+legal %>%
+  filter(!is.na(law_name)) %>%
+  select(year, munqog_id, case_id, law_name) %>%
+  head(10)
+```
+
+#### Python code
+
+```python
+import pandas as pd
+
+# URL to Belgium's legal documentation
+url = "https://www.qogdata.pol.gu.se/loqog-data/be/law/be_legal.csv"
+
+# Read the CSV file directly from the URL
+legal = pd.read_csv(url, dtype={'original_id': str})
+
+# View the structure
+print(legal.info())
+
+# Check which years have legal documentation
+print(legal['year'].value_counts().sort_index())
+
+# View municipalities with legal references
+legal_with_laws = legal[legal['law_name'].notna()][
+    ['year', 'munqog_id', 'case_id', 'law_name']
+].head(10)
+print(legal_with_laws)
+```
+
+### Joining Legal Documentation with Change Log
+
+This example shows how to link legal references to their corresponding change events by joining the legal dataset with the change_log dataset via the `case_id` field.
+
+#### R code
+
+```r
+# Load both datasets for Germany
+legal_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+change_url <- "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+
+legal <- read_csv(legal_url)
+changes <- read_csv(change_url)
+
+# Join legal documentation to change events
+changes_with_law <- changes %>%
+  left_join(
+    legal %>% select(case_id, law_name, law_file_name, law_file_link, law_file_download),
+    by = "case_id"
+  )
+
+# View merger events with their legal documentation
+changes_with_law %>%
+  filter(change_nature == "merger") %>%
+  select(year, munqog_id, case_id, units_involved, law_name) %>%
+  head(10)
+```
+
+#### Python code
+
+```python
+import pandas as pd
+
+# Load both datasets for Germany
+legal_url = "https://www.qogdata.pol.gu.se/loqog-data/de/law/de_legal.csv"
+change_url = "https://www.qogdata.pol.gu.se/loqog-data/de/change/de_change_log.csv"
+
+legal = pd.read_csv(legal_url, dtype={'original_id': str})
+changes = pd.read_csv(change_url, dtype={'original_id': str})
+
+# Join legal documentation to change events
+changes_with_law = changes.merge(
+    legal[['case_id', 'law_name', 'law_file_name', 'law_file_link', 'law_file_download']],
+    on='case_id',
+    how='left'
+)
+
+# View merger events with their legal documentation
+merger_with_law = changes_with_law[changes_with_law['change_nature'] == 'merger'][
+    ['year', 'munqog_id', 'case_id', 'units_involved', 'law_name']
+].head(10)
+print(merger_with_law)
+```
+
+### Downloading Individual Law Documents
+
+The `law_file_download` column provides direct URLs to individual law documents (typically PDFs). This example demonstrates how to programmatically download these files.
+
+#### R code
+
+```r
+library(tidyverse)
+
+# Load legal documentation for Spain
+url <- "https://www.qogdata.pol.gu.se/loqog-data/es/law/es_legal.csv"
+legal <- read_csv(url)
+
+# Filter for records with downloadable law files
+laws_to_download <- legal %>%
+  filter(!is.na(law_file_download)) %>%
+  select(case_id, law_file_name, law_file_download) %>%
+  distinct()
+
+# Download first 5 law files
+output_dir <- "legal_documents"
+dir.create(output_dir, showWarnings = FALSE)
+
+laws_to_download %>%
+  head(5) %>%
+  pwalk(function(case_id, law_file_name, law_file_download) {
+    dest_file <- file.path(output_dir, law_file_name)
+    download.file(law_file_download, dest_file, mode = "wb", quiet = TRUE)
+    message("Downloaded: ", law_file_name)
+  })
+```
+
+#### Python code
+
+```python
+import pandas as pd
+import requests
+from pathlib import Path
+
+# Load legal documentation for Spain
+url = "https://www.qogdata.pol.gu.se/loqog-data/es/law/es_legal.csv"
+legal = pd.read_csv(url, dtype={'original_id': str})
+
+# Filter for records with downloadable law files
+laws_to_download = legal[legal['law_file_download'].notna()][
+    ['case_id', 'law_file_name', 'law_file_download']
+].drop_duplicates()
+
+# Download first 5 law files
+output_dir = Path("legal_documents")
+output_dir.mkdir(exist_ok=True)
+
+for idx, row in laws_to_download.head(5).iterrows():
+    dest_file = output_dir / row['law_file_name']
+    response = requests.get(row['law_file_download'])
+
+    with open(dest_file, 'wb') as f:
+        f.write(response.content)
+
+    print(f"Downloaded: {row['law_file_name']}")
+```
+
+### Batch Downloading Legal Documentation for Multiple Countries
+
+#### R code
+
+```r
+# List of country codes to download
+countries <- c("be", "de", "es", "fi", "pl")
+
+# Base URL pattern
+base_url <- "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Function to download and read legal CSV
+download_legal <- function(country_code) {
+  url <- paste0(base_url, "/", country_code, "/law/", country_code, "_legal.csv")
+  legal <- read_csv(url, show_col_types = FALSE)
+  legal$country <- country_code
+  return(legal)
+}
+
+# Download all legal documentation files
+all_legal <- map_df(countries, download_legal)
+
+# Summary statistics
+all_legal %>%
+  group_by(country, year) %>%
+  summarize(
+    municipalities = n(),
+    with_law_docs = sum(!is.na(law_file_download)),
+    .groups = "drop"
+  ) %>%
+  arrange(country, year)
+```
+
+#### Python code
+
+```python
+import pandas as pd
+
+# List of country codes to download
+countries = ["be", "de", "es", "fi", "pl"]
+
+# Base URL pattern
+base_url = "https://www.qogdata.pol.gu.se/loqog-data"
+
+# Function to download and read legal CSV
+def download_legal(country_code):
+    url = f"{base_url}/{country_code}/law/{country_code}_legal.csv"
+    legal = pd.read_csv(url, dtype={'original_id': str})
+    legal['country'] = country_code
+    return legal
+
+# Download all legal documentation files
+all_legal = pd.concat([download_legal(cc) for cc in countries], ignore_index=True)
+
+# Summary statistics
+summary = all_legal.groupby(['country', 'year']).agg(
+    municipalities=('munqog_id', 'count'),
+    with_law_docs=('law_file_download', lambda x: x.notna().sum())
+).reset_index()
+
+print(summary.sort_values(['country', 'year']))
+```
+
+## Additional Resources
+
+- **[Download Data](downloads.html)**: Interactive interface for downloading individual legal documentation files
+- **[Downloads for Code](downloads-code.html)**: Programmatic access patterns and batch download scripts
+- **[Municipal Changes](5.4_event-log.html)**: Documentation for the change_log dataset that records all territorial changes
+- **[Geographic Base Files](5.3_geographic-base.html)**: Documentation for the boundary geometry files
+- **[Linking Municipalities Guide](5.2_linking.html)**: Best practices for joining datasets across years and countries
+- **[Classification Tables](4.1_table_results.html)**: Complete reference for change nature and sub-nature codes

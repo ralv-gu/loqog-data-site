@@ -1,0 +1,93 @@
+project:
+  type: website
+  output-dir: _web
+
+serve:
+  port: 4321
+  watch: true
+
+website:
+  title: "Local Quality of Government Project"
+
+  page-navigation: true # back-to-top navigation (prev/next buttons)
+  reader-mode: true # clean reading layout
+  bread-crumbs: true # show breadcrumb path
+
+  sidebar:
+    # logo: img/logo_blue.svg
+    style: "floating"
+    search: true
+    collapse-level: 2
+    contents:
+      # Landing page
+      - index.qmd
+
+      # PART 1: ABOUT THE DATA (Overview & Concepts)
+      - section: "About the Data"
+        contents:
+          - text: "Overview"
+            file: overview.qmd
+          - text: "Data Architecture"
+            file: data-architecture.qmd
+          - text: "Using the Data"
+            file: data-usage.qmd
+
+      # PART 2: DATASET SPECIFICATIONS (Technical Details)
+      - section: "Dataset Reference"
+        contents:
+          - text: "Geographic Boundaries"
+            file: 5.3_geographic-base.qmd
+          - text: "Municipal Changes"
+            file: 5.4_event-log.qmd
+          - text: "Legal Documentation"
+            file: 5.5_legal-documentation.qmd
+
+      # PART 3: UNDERSTANDING CHANGES (Domain Knowledge)
+      - section: "Change Classification"
+        contents:
+          - text: "Classification System"
+            file: 4.1_table_results.qmd
+          # - text: "Merger"
+          #   file: 4.2_merger.qmd
+          # - text: "Split"
+          #   file: 4.3_split.qmd
+          # - text: "Composite Restructuring"
+          #   file: 4.4_composite.qmd
+          # - text: "De-Merger"
+          #   file: 4.5_demerger.qmd
+          # - text: "Separation"
+          #   file: 4.6_separation.qmd
+          # - text: "Dissolution"
+          #   file: 4.7_dissolution.qmd
+          # - text: "Nature Integration"
+          #   file: 4.8_nature.qmd
+          # - text: "Territorial Transfer and Exchange"
+          #   file: 4.9_transfer.qmd
+          # - text: "Non-Geographic Changes"
+          #   file: 4.10_nongeo.qmd
+
+      # PART 4: DOWNLOADS (Standalone HTML pages)
+      # Note: downloads.html and downloads-code.html will be added to _web/ after render
+      - section: "Downloads"
+        contents:
+          - text: "Interactive Downloads"
+            href: downloads.html
+          - text: "Programmatic Access"
+            href: downloads-code.html
+
+format:
+  html:
+    include-in-header: header.html
+    include-after-body: footer.html
+    css: styles.css
+    toc: true
+    toc-depth: 4
+    number-sections: false
+    code-fold: false
+    htmlwidgets: true
+    prefer-html: true
+    highlight-style: pygments
+
+execute:
+  enabled: true
+  jupyter: myenv

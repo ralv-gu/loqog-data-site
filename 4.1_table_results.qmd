@@ -1,0 +1,229 @@
+---
+title: "Classification of Municipal Changes in the EU since 2014"
+format:
+    html:
+        csl: utils/apa.csl
+        toc: true
+        toc-depth: 4
+
+bibliography: utils/references.bib
+jupyter: myenv
+---
+
+## Purpose of This Classification
+
+This page helps users understand **what types of municipal boundary changes** are documented in the LoQoG dataset. Our comprehensive analysis of all municipal boundary changes in the EU between 2014 and 2024 has enabled us to identify nine principal categories of geographical change and 18 corresponding subcategories, along with a separate category capturing purely non-geographical changes.
+
+The theoretical foundation, conceptual framework, and empirical validation of this classification system are fully developed in our working paper: [*"The Local Map of Europe: Municipal Transformations, 2014-2024"*](#) (forthcoming).
+
+## Classification Logic
+
+Each change category is conceptualized as a relational transformation between two temporal states: the configuration before the change and that which follows it. Transformations are classified according to whether municipalities were dissolved (i.e., ceased to exist as independent administrative units) or created (i.e., new administrative units emerged as a result of the change).
+
+More specifically, each case of transformation falls into one of four logical combinations: (1) municipalities are both created and dissolved; (2) municipalities are created but none are dissolved; (3) municipalities are dissolved but none are created; (4) municipalities are neither created nor dissolved. This logical structure serves as the foundation for our typology and allows for a systematic comparison across diverse national contexts.
+
+It is also important to clarify that given the absence of standardized terminology and consistent definitions in the existing literature—where terms describing municipal change are frequently used interchangeably—the typology proposed below represents our conceptualization of each change nature category, based largely on the legal definitions found in national legislation relevant to each case.
+
+## Geographical changes
+
+### 1. Municipalities are both created and dissolved [^1]
+
+<div class="table-responsive">
+<table class="table table-borderless table-sm">
+<thead>
+<tr>
+<th>Change</th>
+<th>Sub-Change</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2">Merger</td>
+<td>Simple</td>
+<td>The creation of a new municipality whose territory results from the union of two pre-existing municipalities.</td>
+</tr>
+<tr>
+<td>Multiple [^2]</td>
+<td>The creation of a new municipality whose territory results from the union of more than two pre-existing municipalities.</td>
+</tr>
+<tr>
+<td rowspan="3">Split [^3]</td>
+<td>Simple</td>
+<td>The dissolution of one municipality, whose territory is divided among two newly established municipalities, neither of which retains the legal or administrative aspects of the original entity.</td>
+</tr>
+<tr>
+<td>Multiple</td>
+<td>The dissolution of one municipality, whose territory is divided among more than two newly established municipalities, none of which retains legal or administrative aspects of the original entity.</td>
+</tr>
+<tr>
+</tr>
+<tr>
+<td>Composite restructuring [^4]</td>
+<td></td>
+<td>The simultaneous dissolution of one or multiple municipalities and the merger of their entire or partial territories, along with other pre-existing municipalities, into newly created municipalities.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+### 2. Municipalities are created but none are dissolved
+
+<div class="table-responsive">
+<table class="table table-borderless table-sm">
+<thead>
+<tr>
+<th>Change</th>
+<th>Sub-Change</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2">De-Merger [^5]</td>
+<td>Simple</td>
+<td>The re-establishment of one municipality that had previously participated in a merger (either simple or multiple) into a new, separate municipality whose territory exactly matches its original boundaries prior to the merger, thereby fully reversing the territorial effects of its inclusion in that merger</td>
+</tr>
+<tr>
+<td>Multiple</td>
+<td>The re-establishment of more than one municipality that had previously participated in a merger (either simple or multiple) into a new, separate municipalities whose territories exactly match their original boundaries prior to the merger, thereby fully reversing the territorial effects of its inclusion in that merger.</td>
+</tr>
+<tr>
+<td rowspan="3">Separation
+(secession) [^6]</td>
+<td>Simple</td>
+<td>The creation of a new municipality through the separation of a part of the territory from one municipality, which continues to exist.</td>
+</tr>
+<tr>
+<td>Multiple</td>
+<td>The creation of a new municipality through the separation of a part of the territory from more than one municipality, all of which continue to exist.</td>
+</tr>
+<tr>
+</tr>
+
+
+</tbody>
+</table>
+</div>
+
+### 3. Municipalities are dissolved but none are created
+
+<div class="table-responsive">
+<table class="table table-borderless table-sm">
+<thead>
+<tr>
+<th>Change</th>
+<th>Sub-Change</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2">Dissolution [^7]</td>
+<td>Simple</td>
+<td>The dissolution of one municipality and the distribution of its territory among two municipalities, neither of which is newly created. The original municipality ceases to exist as a legal-administrative entity.</td>
+</tr>
+<!-- <tr>
+<td>multiple</td>
+<td>The dissolution of one municipality and the distribution of its territory among more than two municipalities, none of which is newly created. The original municipality ceases to exist as a legal-administrative entity.</td>
+</tr> -->
+</tbody>
+</table>
+</div>
+
+
+### 4. Municipalities are neither created nor dissolved
+
+<div class="table-responsive">
+<table class="table table-borderless table-sm">
+<thead>
+<tr>
+<th>Change</th>
+<th>Sub-Change</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2">Nature integration</td>
+<td>simple</td>
+<td>The integration of a previously non-municipal territory, such as a national park, forest, or uninhabited administrative zone, into two existing municipalities.</td>
+</tr>
+<tr>
+<td>multiple</td>
+<td>The integration of a previously non-municipal territory, such as a national park, forest, or uninhabited administrative zone, into more than two existing municipalities.</td>
+</tr>
+<tr>
+<td rowspan="2">Territorial transfer</td>
+<td>National</td>
+<td>The transfer of part of the territory of one municipality to another, without receiving territory in return, within the same country.</td>
+</tr>
+<tr>
+<td>International</td>
+<td>The transfer of part of the territory of one municipality from one country to another municipality in a neighboring country, without receiving territory in return.</td>
+</tr>
+<tr>
+<td rowspan="2">Territorial exchange</td>
+<td>National</td>
+<td>The one-time exchange of territories between two municipalities within the same country.</td>
+</tr>
+<tr>
+<td>International</td>
+<td>The one-time exchange of territories between two municipalities from neighboring countries.</td>
+</tr>
+
+</tbody>
+</table>
+</div>
+
+## Non-geographical changes
+
+All four categories presented above represent situations where municipal boundaries are changing. However, sometimes geographical changes occur simultaneously with changes in the municipalities' legal identifiers (such as code, name, or both). Typical examples include mergers or splits, where boundary changes are accompanied by the municipality’s name or code changes. Sometimes the geographical boundaries of a municipality change, while its legal identifiers remain the same. Typical examples include all territorial transfer situations. And sometimes, municipalities' boundaries may remain unchanged while its legal identifiers are modified. We have classified these situations into the following category:
+
+<div class="table-responsive">
+<table class="table table-borderless table-sm">
+<thead>
+<tr>
+<th>Change</th>
+<th>Sub-Change</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="3">Non-geo</td>
+<td>Change name</td>
+<td>The change of a municipality’s name.</td>
+</tr>
+<tr>
+<td>Change id</td>
+<td>The change of a municipality’s id.</td>
+</tr>
+<tr>
+<td>Change name + id</td>
+<td>The simultaneous change of both a municipality’s name and id.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<br>
+<br>
+The proposed classification, together with a geospatial comparison of municipal boundaries, makes it possible to trace the history of each municipality in the EU from 2014 onward. In other words, following a panel data logic, this approach enables the longitudinal observation of each municipality, capturing not only annual cross-sectional snapshots but also the evolution of changes over time. For instance, we found that even a single type of change from the classification table can occur multiple times to the same municipality within a ten-year period. For example, in France, the municipality (commune) Les Trois Lacs changed its ID from 27676 to 27058 in 2021, and then reverted from 27058 back to 27676 in 2023 (these changes were due to the relocation of the administrative center of the municipality (le chef-lieu de la commune)). Similarly, the same municipality may undergo different types of changes in consecutive years—for instance, transferring part of its territory in one year and participating in a merger the following year. 
+ 
+
+
+
+[^1]:  We consider each change category as a relationship between two points in time — the situation before and after the change — and classify transformations based on whether municipalities were dissolved (i.e., ceased to exist as independent administrative units) or created (i.e., new administrative units were formed as a result of the change).
+
+[^2]:The distinguishing factor from a simple merger is explicitly quantitative (more than two pre-existing municipalities involved), reflecting increased administrative, political, social, and economic complexity due to negotiations among multiple governing authorities.
+
+[^3]:The dissolved municipality ceases to exist in legal and administrative terms. Unlike dissolution, all resulting municipalities are new creations, regardless of whether they retain parts of the name, code, or territory. Unlike separation (secession), no part of the original unit is recognized as its legal continuation.
+
+[^4]: The key feature is that no resulting municipality is pre-existing (all are established as part of the merger process, and some are composed of parts of previously dissolved municipalities).
+
+[^5]: This conceptual framework is designed for a study specifically tracking territorial changes in municipalities across Europe within a defined 10-year period (2014–2024). Events falling partially or fully outside this period, although potentially meeting conceptual definitions, are explicitly noted but classified separately due to the temporal constraints of the current project.
+
+[^6]: The key criterion is the identification of legal or administrative acts of creation. Separation (secession) occurs when the relevant legislation explicitly establishes one or more new municipalities while affirming the continuity of the remaining original municipality. Continuity can be inferred when the remaining entity is not replaced, regardless of whether it retains the same name or administrative code. In cases where legal records are unclear or unavailable, territorial majority may be used as a secondary criterion: if the remaining municipality retains more than 50% of the original area, it may be treated as the continuation of the original unit. This approach ensures consistency across jurisdictions, even where naming conventions or coding systems vary.
+
+[^7]: Unlike split, no new municipalities are created.
